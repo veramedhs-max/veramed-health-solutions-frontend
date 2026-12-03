@@ -1,13 +1,8 @@
 import SEO from "@/components/SEO";
 import MobileHero from "@/components/mobile/MobileHero";
+import MobileDoctorShowcase from "@/components/mobile/MobileDoctorShowcase";
 import MobileSpecialists from "@/components/mobile/MobileSpecialists";
-import MobileFounder from "@/components/mobile/MobileFounder";
-import MobileServices from "@/components/mobile/MobileServices";
-import MobileAbout from "@/components/mobile/MobileAbout";
-import MobileCollaboration from "@/components/mobile/MobileCollaboration";
-import MobileWhyChooseUs from "@/components/mobile/MobileWhyChooseUs";
-import MobileTestimonials from "@/components/mobile/MobileTestimonials";
-import MobileContact from "@/components/mobile/MobileContact";
+
 import MobileFooter from "@/components/mobile/MobileFooter";
 
 const MobileIndex = () => {
@@ -24,15 +19,8 @@ const MobileIndex = () => {
 
       {/* --- Mobile Page Content --- */}
       <MobileHero />
+      <MobileDoctorShowcase />
       <MobileSpecialists />
-      <MobileFounder />
-      <MobileServices />
-      <MobileAbout />
-      <MobileCollaboration />
-      <MobileWhyChooseUs />
-      <MobileTestimonials />
-      <MobileContact />
-      <MobileFooter />
     </div>
   );
 };
