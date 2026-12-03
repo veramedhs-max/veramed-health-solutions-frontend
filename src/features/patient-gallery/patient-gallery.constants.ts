@@ -1,0 +1,13 @@
+export const AUTO_SLIDE_INTERVAL_MS = 3800;
+
+export const AUTO_SLIDE_RESUME_DELAY_MS = 5000;
+
+export const SWIPE_THRESHOLD_PX = 36;
+
+export const GALLERY_IMAGE_WIDTH = 800;
+export const GALLERY_IMAGE_HEIGHT = 1000;
+
+export const THUMBNAIL_IMAGE_WIDTH = 96;
+export const THUMBNAIL_IMAGE_HEIGHT = 96;
+
+export const MAX_VISIBLE_THUMBNAILS = 9;
