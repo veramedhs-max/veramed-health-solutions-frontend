@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   HeartPulse,
   Brain,
@@ -14,10 +14,13 @@ import {
   CheckCircle2,
   LayoutGrid,
   GalleryHorizontalEnd,
+  Search,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import ConsultationForm from "@/components/ConsultationModal";
+import { useSpecialistSearchStore } from "@/store/specialistSearchStore";
 import doctorFallbackImg from "@/assets/html study/doctor.jpg";
 
 type SpecialtyId = "cardiology" | "neurology" | "oncology" | "urology";
@@ -581,16 +584,83 @@ const SPECIALTIES: SpecialtyCategory[] = [
   },
 ];
 
+interface SpecialistSearchResult {
+  doctor: Doctor;
+  category: SpecialtyCategory;
+  rankInCategory: number;
+}
+
+function matchesSpecialistQuery(
+  query: string,
+  doc: Doctor,
+  category: SpecialtyCategory
+): boolean {
+  const q = query.toLowerCase();
+  return (
+    category.label.toLowerCase().includes(q) ||
+    category.shortLabel.toLowerCase().includes(q) ||
+    category.tagline.toLowerCase().includes(q) ||
+    doc.name.toLowerCase().includes(q) ||
+    doc.designation.toLowerCase().includes(q) ||
+    doc.qualification.toLowerCase().includes(q) ||
+    doc.hospital.toLowerCase().includes(q) ||
+    doc.city.toLowerCase().includes(q) ||
+    doc.expertise.some((skill) => skill.toLowerCase().includes(q))
+  );
+}
+
 const MobileSpecialists = () => {
-  const [activeTab, setActiveTab] = useState("g")
+  const [activeTab, setActiveTab] = useState("g");
   const [viewMode, setViewMode] = useState<"carousel" | "grid">("carousel");
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [consultationInitialMessage, setConsultationInitialMessage] =
+    useState<string>();
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const searchQuery = useSpecialistSearchStore((state) => state.searchQuery);
+  const clearSearch = useSpecialistSearchStore((state) => state.clearSearch);
+
+  const normalizedQuery = searchQuery.trim();
+  const isSearchActive = normalizedQuery.length > 0;
 
   const currentCategory =
     SPECIALTIES.find((item) => item.id === activeTab) || SPECIALTIES[0];
 
+  const displayedResults = useMemo<SpecialistSearchResult[]>(() => {
+    if (!isSearchActive) {
+      return currentCategory.doctors.map((doctor, index) => ({
+        doctor,
+        category: currentCategory,
+        rankInCategory: index + 1,
+      }));
+    }
+
+    return SPECIALTIES.flatMap((category) =>
+      category.doctors.flatMap((doctor, index) =>
+        matchesSpecialistQuery(normalizedQuery, doctor, category)
+          ? [{ doctor, category, rankInCategory: index + 1 }]
+          : []
+      )
+    );
+  }, [currentCategory, isSearchActive, normalizedQuery]);
+
+  const singleMatchedCategoryId = useMemo<SpecialtyId | null>(() => {
+    if (!isSearchActive || displayedResults.length === 0) return null;
+    const categoryIds = new Set(
+      displayedResults.map((item) => item.category.id)
+    );
+    return categoryIds.size === 1 ? displayedResults[0].category.id : null;
+  }, [displayedResults, isSearchActive]);
+
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({ left: 0, behavior: "smooth" });
+    }
+  }, [normalizedQuery]);
+
   const handleSpecialtyChange = (id: SpecialtyId) => {
+    if (isSearchActive) {
+      clearSearch();
+    }
     setActiveTab(id);
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTo({ left: 0, behavior: "smooth" });
@@ -645,7 +715,9 @@ const MobileSpecialists = () => {
         >
           {SPECIALTIES.map((spec) => {
             const IconComponent = spec.icon;
-            const isActive = spec.id === activeTab;
+            const isActive = isSearchActive
+              ? spec.id === singleMatchedCategoryId
+              : spec.id === activeTab;
             return (
               <button
                 key={spec.id}
@@ -684,142 +756,205 @@ const MobileSpecialists = () => {
 
         <div className="flex items-center justify-between gap-2 px-3 py-2 mb-4 rounded-xl bg-[#F8FAFC] border border-slate-200/80">
           <p className="text-[11px] text-slate-600 leading-snug flex-1">
-            {currentCategory.tagline}
+            {isSearchActive
+              ? singleMatchedCategoryId
+                ? displayedResults[0].category.tagline
+                : displayedResults.length > 0
+                  ? "Showing matching specialists across all specialties."
+                  : "Try another doctor, hospital, treatment, or request a match below."
+              : currentCategory.tagline}
           </p>
 
-          <div className="flex items-center gap-1 shrink-0">
+          {displayedResults.length > 0 && (
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  setViewMode((prev) => (prev === "carousel" ? "grid" : "carousel"))
+                }
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[10px] font-semibold text-[#16324F] shadow-2xs active:scale-95"
+              >
+                {viewMode === "carousel" ? (
+                  <>
+                    <LayoutGrid className="w-3 h-3 text-blue-600" />
+                    <span>View All {displayedResults.length}</span>
+                  </>
+                ) : (
+                  <>
+                    <GalleryHorizontalEnd className="w-3 h-3 text-blue-600" />
+                    <span>Swipe View</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
+
+        {isSearchActive && (
+          <div className="flex items-center justify-between gap-2 px-3 py-2 mb-3.5 rounded-xl bg-blue-50/80 border border-blue-200/80">
+            <div className="flex items-center gap-1.5 min-w-0 text-[11px] text-[#0F2942]">
+              <Search className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <span className="truncate">
+                Results for <strong>"{normalizedQuery}"</strong> ({displayedResults.length})
+              </span>
+            </div>
             <button
               type="button"
-              onClick={() =>
-                setViewMode((prev) => (prev === "carousel" ? "grid" : "carousel"))
-              }
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[10px] font-semibold text-[#16324F] shadow-2xs active:scale-95"
+              onClick={clearSearch}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white border border-slate-200 text-[10px] font-semibold text-[#16324F] hover:bg-slate-50 shrink-0"
             >
-              {viewMode === "carousel" ? (
-                <>
-                  <LayoutGrid className="w-3 h-3 text-blue-600" />
-                  <span>View All 10</span>
-                </>
-              ) : (
-                <>
-                  <GalleryHorizontalEnd className="w-3 h-3 text-blue-600" />
-                  <span>Swipe View</span>
-                </>
-              )}
+              <X className="w-3 h-3" />
+              <span>Clear</span>
             </button>
           </div>
-        </div>
+        )}
 
-        <div
-          ref={scrollContainerRef}
-          className={
-            viewMode === "carousel"
-              ? "flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory no-scrollbar scroll-smooth"
-              : "grid grid-cols-1 gap-3.5"
-          }
-        >
-          {currentCategory.doctors.map((doc, index) => (
-            <article
-              key={doc.id}
-              className={`flex flex-col justify-between rounded-2xl border-[2px] border-gray-300 shadow-[0_20px_50px_rgba(0,0,0,0.25)] bg-white overflow-hidden transition-all ${viewMode === "carousel" ? "min-w-[84vw] max-w-[84vw] snap-center shrink-0" : "w-full"
-                }`}
-            >
-              <div className="p-3.5">
-                <div className="flex gap-3 items-start">
-                  <div className="relative w-20 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
-                    <img
-                      src={doc.image}
-                      alt={doc.name}
-                      loading="lazy"
-                      onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).src = doctorFallbackImg;
-                      }}
-                      className="w-full h-full object-cover object-top"
-                    />
-                    <span className="absolute bottom-1 left-1 right-1 text-center py-0.5 rounded bg-[#16324F]/90 backdrop-blur-xs text-[9px] font-bold text-white">
-                      {doc.experience}
+        {displayedResults.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 text-center space-y-3">
+            <p className="text-sm font-bold text-[#0F2942]">
+              No listed specialists matched "{normalizedQuery}"
+            </p>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              We coordinate with 40+ senior specialists across India’s top JCI-accredited hospitals. Share your requirement and our care desk will match you directly.
+            </p>
+            <div className="flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setConsultationInitialMessage(`Looking for: ${normalizedQuery}`);
+                  setIsModalOpen(true);
+                }}
+                className="px-3.5 py-2 rounded-lg bg-[#16324F] text-white text-xs font-semibold shadow-2xs active:scale-95 transition-all"
+              >
+                Request Doctor Match
+              </button>
+              <button
+                type="button"
+                onClick={clearSearch}
+                className="px-3.5 py-2 rounded-lg bg-white border border-slate-300 text-[#16324F] text-xs font-semibold active:scale-95 transition-all"
+              >
+                View All Specialists
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div
+            ref={scrollContainerRef}
+            className={
+              viewMode === "carousel"
+                ? "flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory no-scrollbar scroll-smooth"
+                : "grid grid-cols-1 gap-3.5"
+            }
+          >
+            {displayedResults.map(({ doctor: doc, category, rankInCategory }) => (
+              <article
+                key={doc.id}
+                className={`flex flex-col justify-between rounded-2xl border-[2px] border-gray-300 shadow-[0_20px_50px_rgba(0,0,0,0.25)] bg-white overflow-hidden transition-all ${viewMode === "carousel" ? "min-w-[84vw] max-w-[84vw] snap-center shrink-0" : "w-full"
+                  }`}
+              >
+                <div className="p-3.5">
+                  <div className="flex gap-3 items-start">
+                    <div className="relative w-20 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
+                      <img
+                        src={doc.image}
+                        alt={doc.name}
+                        loading="lazy"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = doctorFallbackImg;
+                        }}
+                        className="w-full h-full object-cover object-top"
+                      />
+                      <span className="absolute bottom-1 left-1 right-1 text-center py-0.5 rounded bg-[#16324F]/90 backdrop-blur-xs text-[9px] font-bold text-white">
+                        {doc.experience}
+                      </span>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between gap-1 mb-0.5">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9.5px] font-bold ${category.accentBg} ${category.accentText}`}
+                        >
+                          <CheckCircle2 className="w-2.5 h-2.5" />
+                          #{rankInCategory} {category.shortLabel}
+                        </span>
+                        <span className="text-[10px] font-semibold text-slate-400">
+                          {doc.city}
+                        </span>
+                      </div>
+
+                      <h3 className="text-[15px] font-bold text-[#0F2942] leading-snug truncate">
+                        {doc.name}
+                      </h3>
+
+                      <p className="text-[11px] font-semibold text-blue-700 leading-snug line-clamp-1 mt-0.5">
+                        {doc.designation}
+                      </p>
+
+                      <div className="mt-1.5 space-y-1">
+                        <div className="flex items-center gap-1.5 text-[10.5px] text-slate-600">
+                          <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span className="truncate">{doc.qualification}</span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-slate-700">
+                          <Building2 className="w-3.5 h-3.5 text-[#16324F] shrink-0" />
+                          <span className="truncate">{doc.hospital}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1.5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {doc.expertise.map((skill) => (
+                        <span
+                          key={skill}
+                          className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-medium text-slate-700"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+
+                    <span className="text-[10px] font-bold text-[#16324F] bg-blue-50/80 border border-blue-200/60 px-2 py-0.5 rounded-md">
+                      {doc.procedures}
                     </span>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-1 mb-0.5">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9.5px] font-bold ${currentCategory.accentBg} ${currentCategory.accentText}`}
-                      >
-                        <CheckCircle2 className="w-2.5 h-2.5" />
-                        #{index + 1} {currentCategory.shortLabel}
-                      </span>
-                      <span className="text-[10px] font-semibold text-slate-400">
-                        {doc.city}
-                      </span>
-                    </div>
-
-                    <h3 className="text-[15px] font-bold text-[#0F2942] leading-snug truncate">
-                      {doc.name}
-                    </h3>
-
-                    <p className="text-[11px] font-semibold text-blue-700 leading-snug line-clamp-1 mt-0.5">
-                      {doc.designation}
-                    </p>
-
-                    <div className="mt-1.5 space-y-1">
-                      <div className="flex items-center gap-1.5 text-[10.5px] text-slate-600">
-                        <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="truncate">{doc.qualification}</span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-slate-700">
-                        <Building2 className="w-3.5 h-3.5 text-[#16324F] shrink-0" />
-                        <span className="truncate">{doc.hospital}</span>
-                      </div>
-                    </div>
-                  </div>
                 </div>
-                <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1.5">
-                  <div className="flex flex-wrap gap-1.5">
-                    {doc.expertise.map((skill) => (
-                      <span
-                        key={skill}
-                        className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-medium text-slate-700"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
 
-                  <span className="text-[10px] font-bold text-[#16324F] bg-blue-50/80 border border-blue-200/60 px-2 py-0.5 rounded-md">
-                    {doc.procedures}
-                  </span>
+                <div className="grid grid-cols-2 gap-2 px-3.5 py-2.5 bg-[#F8FAFC] border-t border-slate-200/80">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConsultationInitialMessage(undefined);
+                      setIsModalOpen(true);
+                    }}
+                    className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-[#16324F] hover:bg-[#1E4369] text-white text-[11px] font-semibold shadow-2xs active:scale-95 transition-all"
+                  >
+                    <CalendarCheck className="w-3.5 h-3.5 text-cyan-300" />
+                    <span>Book Consult</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleWhatsAppDoctor(doc)}
+                    className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-white border border-slate-300 text-[#16324F] hover:bg-slate-50 text-[11px] font-semibold active:scale-95 transition-all"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 text-[#128C7E]" />
+                    <span>Free Opinion</span>
+                  </button>
                 </div>
-              </div>
+              </article>
+            ))}
+          </div>
+        )}
 
-              <div className="grid grid-cols-2 gap-2 px-3.5 py-2.5 bg-[#F8FAFC] border-t border-slate-200/80">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(true)}
-                  className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-[#16324F] hover:bg-[#1E4369] text-white text-[11px] font-semibold shadow-2xs active:scale-95 transition-all"
-                >
-                  <CalendarCheck className="w-3.5 h-3.5 text-cyan-300" />
-                  <span>Book Consult</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleWhatsAppDoctor(doc)}
-                  className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-white border border-slate-300 text-[#16324F] hover:bg-slate-50 text-[11px] font-semibold active:scale-95 transition-all"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#128C7E]" />
-                  <span>Free Opinion</span>
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        {viewMode === "carousel" && (
+        {viewMode === "carousel" && displayedResults.length > 0 && (
           <div className="mt-3 flex items-center justify-between px-1">
             <span className="text-[11px] font-medium text-slate-500">
-              Showing <strong className="text-[#16324F]">10</strong> Senior{" "}
-              {currentCategory.label}
+              Showing{" "}
+              <strong className="text-[#16324F]">{displayedResults.length}</strong>{" "}
+              {isSearchActive
+                ? `Matching ${displayedResults.length === 1 ? "Specialist" : "Specialists"}`
+                : `Senior ${currentCategory.label}`}
             </span>
 
             <div className="flex items-center gap-1.5">
@@ -845,7 +980,10 @@ const MobileSpecialists = () => {
       </section>
 
       <DialogContent className="sm:max-w-[480px] max-w-[94vw] rounded-2xl p-0 border-none overflow-hidden">
-        <ConsultationForm onSuccess={() => setIsModalOpen(false)} />
+        <ConsultationForm
+          initialMessage={consultationInitialMessage}
+          onSuccess={() => setIsModalOpen(false)}
+        />
       </DialogContent>
     </Dialog>
   );

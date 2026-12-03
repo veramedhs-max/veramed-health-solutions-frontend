@@ -26,19 +26,28 @@ const ALLOWED_FILE_TYPES = [
 ];
 const ACCEPTED_FILES_STRING = ".png, .jpg, .jpeg, .pdf, .doc, .docx";
 
-const ConsultationForm = ({ onSuccess }: { onSuccess?: () => void }) => {
+interface ConsultationFormProps {
+  onSuccess?: () => void;
+  initialMessage?: string;
+}
+
+const ConsultationForm = ({ onSuccess, initialMessage }: ConsultationFormProps) => {
   const { isLoading, isSuccess, error, submitConsultation, reset } =
     useConsultationStore();
 
   const [fullName, setFullName] = useState("");
   const [countryCode, setCountryCode] = useState("+91");
   const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(initialMessage ?? "");
   const [attachments, setAttachments] = useState<File[]>([]);
   const [filePreviews, setFilePreviews] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fullNameRegex = /^[A-Za-z\s.'-]{2,50}$/;
+
+  useEffect(() => {
+    setMessage(initialMessage ?? "");
+  }, [initialMessage]);
 
   useEffect(() => {
     if (isSuccess) {
