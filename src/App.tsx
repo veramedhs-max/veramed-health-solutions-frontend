@@ -34,6 +34,8 @@ const VisaAndTravel = lazy(() => import("./pages/VisaAndTravel"));
 const CultureAndLanguage = lazy(() => import("./pages/CultureAndLanguage"));
 const PostTreatment = lazy(() => import("./pages/PostTreatment"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
+const TreatmentsPage = lazy(() => import("./pages/TreatmentsPage"));
+const TreatmentDetailPage = lazy(() => import("./pages/TreatmentDetailPage"));
 
 // --- Lazy-Loaded Region Pages ---
 const CIS = lazy(() => import("./pages/CIS"));
@@ -71,40 +73,42 @@ const App = () => (
           }
         >
           <Routes>
-          {/* Main Pages */}
-          <Route path="/" element={<HomeRoute />} />
-          <Route path="/blog" element={<BlogPage />} />
-          <Route path="/services" element={<Services />} />
-          <Route path="/servicedetails/:serviceId" element={<ServiceDetail />} />
+            {/* Main Pages */}
+            <Route path="/" element={<HomeRoute />} />
+            <Route path="/blog" element={<BlogPage />} />
+            <Route path="/services" element={<Services />} />
+            <Route path="/servicedetails/:serviceId" element={<ServiceDetail />} />
+            <Route path="/treatments" element={<TreatmentsPage />} />
+            <Route path="/treatments/:slug" element={<TreatmentDetailPage />} />
 
-          {/* Company & Legal */}
-          <Route path="/start-your-journey" element={<StartYourJourney />} />
-          <Route path="/meet-out-team" element={<Team />} />
-          <Route path="/terms-and-condition" element={<TermsAndConditionPage />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-          <Route path="/medical-desclaimar" element={<MedicalDisclaimerPage />} />
+            {/* Company & Legal */}
+            <Route path="/start-your-journey" element={<StartYourJourney />} />
+            <Route path="/meet-out-team" element={<Team />} />
+            <Route path="/terms-and-condition" element={<TermsAndConditionPage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+            <Route path="/medical-desclaimar" element={<MedicalDisclaimerPage />} />
 
-          {/* Customer Interaction */}
-          <Route path="/patients-gallery" element={<PatientGalleryPage />} />
-          <Route path="/leave-review" element={<LeaveReviewPage />} />
+            {/* Customer Interaction */}
+            <Route path="/patients-gallery" element={<PatientGalleryPage />} />
+            <Route path="/leave-review" element={<LeaveReviewPage />} />
 
-          {/* Process & Support */}
-          <Route path="/treatment-planning" element={<TreatmentAndPlaning />} />
-          <Route path="/visa-travel" element={<VisaAndTravel />} />
-          <Route path="/culture-language-support" element={<CultureAndLanguage />} />
-          <Route path="/post-treatment" element={<PostTreatment />} />
+            {/* Process & Support */}
+            <Route path="/treatment-planning" element={<TreatmentAndPlaning />} />
+            <Route path="/visa-travel" element={<VisaAndTravel />} />
+            <Route path="/culture-language-support" element={<CultureAndLanguage />} />
+            <Route path="/post-treatment" element={<PostTreatment />} />
 
-          {/* Specific Regional Pages */}
-          <Route path="/CIS-ivf" element={<CIS />} />
-          <Route path="/east-africa-ivf" element={<EastAfrica />} />
-          <Route path="/netherlands-ivf" element={<NetherLand />} />
-          <Route path="/arabs-golf-ivf" element={<ArabeGolf />} />
-          <Route path="/contact" element={<ContactPage />} />
+            {/* Specific Regional Pages */}
+            <Route path="/CIS-ivf" element={<CIS />} />
+            <Route path="/east-africa-ivf" element={<EastAfrica />} />
+            <Route path="/netherlands-ivf" element={<NetherLand />} />
+            <Route path="/arabs-golf-ivf" element={<ArabeGolf />} />
+            <Route path="/contact" element={<ContactPage />} />
 
 
 
-          {/* ⭐ 404 CATCH-ALL ROUTE (Must be last) */}
-          <Route path="*" element={<NotFound />} />
+            {/* ⭐ 404 CATCH-ALL ROUTE (Must be last) */}
+            <Route path="*" element={<NotFound />} />
 
           </Routes>
         </Suspense>
