@@ -2,11 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
     ArrowUpRight,
-    BadgeCheck,
     Building2,
     ChevronLeft,
     ChevronRight,
-    Globe2,
     HeartHandshake,
     Star,
 } from "lucide-react";
@@ -201,7 +199,7 @@ const MobilePatientGallery = () => {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] z-[2] bg-gradient-to-t from-[#081524] via-[#081524]/70 to-transparent"
                 />
-                <div className="relative z-10 p-3 space-y-2">
+                <div className="relative z-10 p-3">
                     <div className="flex w-full items-center gap-1.5">
                         {PATIENT_SLIDES.map((item, idx) => {
                             const isActive = idx === activeIndex;
@@ -229,31 +227,15 @@ const MobilePatientGallery = () => {
                             );
                         })}
                     </div>
-
-                    {/* Country Pill & Verified Care Badge */}
-                    <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-white text-[10px] font-semibold">
-                            <Globe2 className="w-3 h-3 text-cyan-300" />
-                            {current.country}
-                        </span>
-
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-white text-[10px] font-semibold">
-                            <BadgeCheck className="w-3 h-3 text-emerald-400" />
-                            Verified
-                        </span>
-                    </div>
                 </div>
 
                 {/* Bottom Details Overlay (sits cleanly on #081524 gradient — no blur box) */}
                 <div className="absolute inset-x-0 bottom-0 z-10 p-4 flex items-end justify-between gap-3 text-white">
                     <div className="min-w-0 flex-1">
-                        <h3 className="text-[18px] font-bold text-white leading-tight truncate drop-shadow-xs">
-                            {current.patientName}
-                        </h3>
-                        <p className="text-[11.5px] font-medium text-cyan-200 leading-snug line-clamp-1 mt-0.5">
+                        <p className="text-[12px] font-semibold text-cyan-200 leading-snug line-clamp-1">
                             {current.treatment}
                         </p>
-                        <p className="inline-flex items-center gap-1 text-[10.5px] text-white/85 truncate max-w-full mt-1.5">
+                        <p className="inline-flex items-center gap-1 text-[10.5px] text-white/85 truncate max-w-full mt-1">
                             <Building2 className="w-3 h-3 text-cyan-300 shrink-0" />
                             <span className="truncate">{current.hospital}</span>
                         </p>
