@@ -231,7 +231,7 @@ const MobilePatientGallery = () => {
 
                 {/* Bottom Details Overlay (sits cleanly on #081524 gradient — no blur box) */}
                 <div className="absolute inset-x-0 bottom-0 z-10 p-4 flex items-end justify-between gap-3 text-white">
-                    <div className="min-w-0 flex-1">
+                    {/* <div className="min-w-0 flex-1">
                         <p className="text-[12px] font-semibold text-cyan-200 leading-snug line-clamp-1">
                             {current.treatment}
                         </p>
@@ -239,7 +239,7 @@ const MobilePatientGallery = () => {
                             <Building2 className="w-3 h-3 text-cyan-300 shrink-0" />
                             <span className="truncate">{current.hospital}</span>
                         </p>
-                    </div>
+                    </div> */}
 
                     <div className="flex items-center gap-1.5 shrink-0">
                         <button
