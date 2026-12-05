@@ -92,7 +92,7 @@ const HeroVideo = memo(function HeroVideo({
                     canPlayVideo ? handleKeyDown : undefined
                 }
                 style={{ aspectRatio: HERO_VIDEO_ASPECT }}
-                className={`relative w-full overflow-hidden bg-slate-950 shadow-[0_14px_30px_-10px_rgba(15,41,66,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2942] focus-visible:ring-offset-2 ${canPlayVideo ? 'cursor-pointer' : ''
+                className={`relative w-full overflow-hidden rounded-[12px] bg-slate-950 shadow-[0_14px_30px_-10px_rgba(15,41,66,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F2942] focus-visible:ring-offset-2 ${canPlayVideo ? 'cursor-pointer' : ''
                     }`}
             >
 
@@ -112,7 +112,7 @@ const HeroVideo = memo(function HeroVideo({
                         poster={HERO_POSTER_URL}
                         aria-hidden="true"
                         tabIndex={-1}
-                        className="absolute inset-0 w-full h-full object-cover object-center"
+                        className="absolute inset-0 w-full h-full object-cover object-center border rounded-[px]"
                     />
                 )}
 

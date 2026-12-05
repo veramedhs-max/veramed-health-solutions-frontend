@@ -1,236 +1,174 @@
-// src/pages/LeaveReviewPage.tsx
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useState,
+} from "react";
 
-import React, { useState } from 'react';
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
-import { Star, Paperclip, X, Loader2 } from "lucide-react";
-import { Toaster, toast } from 'react-hot-toast';
-import { apiClient } from '@/lib/apiClient';
-import { Link, useNavigate } from 'react-router-dom';
-import Footer from '@/components/Footer';
-import SEO from "@/components/SEO"; // ✅ SEO Component
+import {
+  ArrowRight,
+  Images,
+  Loader2,
+  ShieldCheck,
+  Star,
+} from "lucide-react";
 
-export const LeaveReviewPage: React.FC = () => {
-  const [name, setName] = useState('');
-  const [location, setLocation] = useState('');
-  const [review, setReview] = useState('');
-  const [rating, setRating] = useState(0);
-  const [hoverRating, setHoverRating] = useState(0);
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const navigate = useNavigate();
+import { Link } from "react-router-dom";
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (!file.type.startsWith('image/')) {
-        toast.error("Please upload a valid image file (PNG, JPG, etc.).");
-        return;
-      }
-      setImageFile(file);
-      setImagePreview(URL.createObjectURL(file));
-    }
-  };
+import {
+  FeaturedVideoReview,
+  ReviewForm,
+  ReviewHero,
+  ReviewList,
+  useApprovedReviews,
+} from "@/features/reviews";
 
-  const removeImage = () => {
-    setImageFile(null);
-    setImagePreview(null);
-  };
+const ReviewVideoDialog = lazy(
+  () =>
+    import(
+      "@/features/reviews/components/ReviewVideoDialog"
+    )
+);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!rating || !name.trim() || !review.trim() || !location.trim()) {
-      toast.error("Please fill in all required fields and provide a rating.");
-      return;
-    }
+const ReviewsPage = () => {
+  const [showVideo, setShowVideo] = useState(false);
 
-    setIsSubmitting(true);
+  const handlePlayVideo = useCallback(() => {
+    setShowVideo(true);
+  }, []);
 
-    const formData = new FormData();
-    formData.append('name', name);
-    formData.append('location', location);
-    formData.append('rating', String(rating));
-    formData.append('review', review);
-    if (imageFile) formData.append('profileImage', imageFile);
+  const handleCloseVideo = useCallback(() => {
+    setShowVideo(false);
+  }, []);
 
-    try {
-      const submissionToast = toast.loading('Submitting your review...');
-      await apiClient.post('/api/v1/veramed/review', formData);
-
-      toast.success('Thank you! Your review is awaiting approval.', { id: submissionToast });
-
-      setTimeout(() => {
-        navigate('/');
-      }, 2000);
-    } catch (error) {
-      console.error("Submission failed:", error);
-      toast.error('Submission failed. Please try again.');
-      setIsSubmitting(false);
-    }
-  };
+  const {
+    reviews,
+    isLoadingReviews,
+    reviewsError,
+    fetchApprovedReviews,
+    handleReviewCreated,
+  } = useApprovedReviews();
 
   return (
-    <>
-      {/* =================== SEO =================== */}
-      <SEO
-        title="Leave a Review | Veramed Health Solutions Patient Feedback"
-        description="Share your experience with Veramed Health Solutions. Your review helps other patients make informed decisions about medical tourism and global healthcare."
-        keywords="Veramed Health Solutions review, patient feedback, medical tourism reviews, healthcare experience"
-        canonical="https://veramedhealthsolutions.com/leave-review"
-        ogType="website"
-        schemaType="MedicalOrganization"
-      />
+    <main className="min-h-screen w-full bg-[#F4F7F8] text-[#0F2942]">
+      <ReviewHero />
 
-      <Toaster position="top-center" reverseOrder={false} />
+      <div className="mx-auto max-w-6xl px-3.5 pt-5 pb-14 sm:px-6 md:pt-8 lg:grid lg:grid-cols-12 lg:items-start lg:gap-8">
+        {/* Left Column: Share Your Experience Form */}
+        <div className="lg:sticky lg:top-24 lg:col-span-5">
+          <ReviewForm onReviewCreated={handleReviewCreated} />
+        </div>
 
-      <div className="container mx-auto max-w-3xl py-12 px-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-3xl font-bold">Share Your Experience</CardTitle>
-            <CardDescription>
-              Your feedback helps us improve and guides other patients on their journey.
-            </CardDescription>
-          </CardHeader>
-
-          <form onSubmit={handleSubmit}>
-            <CardContent className="grid gap-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Full Name *</Label>
-                  <Input
-                    id="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g., John Doe"
-                    required
-                    disabled={isSubmitting}
-                  />
+        {/* Right Column: What Our Patients Say */}
+        <section
+          aria-labelledby="patient-testimonials-heading"
+          className="mt-9 space-y-4 lg:col-span-7 lg:mt-0"
+        >
+          {/* Editorial Section Header */}
+          <div className="rounded-2xl border border-slate-200/85 bg-white p-4 shadow-[0_4px_18px_-6px_rgba(15,41,66,0.06)] sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#128C7E]">
+                  <ShieldCheck size={13} aria-hidden="true" className="shrink-0" />
+                  <span>Verified Patient Testimonials</span>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="location">Your Location *</Label>
-                  <Input
-                    id="location"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="e.g., London, UK"
-                    required
-                    disabled={isSubmitting}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label>Your Rating *</Label>
-                <div className="flex items-center gap-2" onMouseLeave={() => setHoverRating(0)}>
-                  {[...Array(5)].map((_, index) => {
-                    const currentRating = index + 1;
-                    return (
-                      <Star
-                        key={index}
-                        className={`w-8 h-8 cursor-pointer transition-colors ${
-                          currentRating <= (hoverRating || rating)
-                            ? 'text-yellow-400 fill-yellow-400'
-                            : 'text-gray-300'
-                        }`}
-                        onClick={() => !isSubmitting && setRating(currentRating)}
-                        onMouseEnter={() => !isSubmitting && setHoverRating(currentRating)}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="review">Your Review *</Label>
-                <Textarea
-                  id="review"
-                  value={review}
-                  onChange={(e) => setReview(e.target.value)}
-                  placeholder="Tell us about your experience..."
-                  rows={5}
-                  required
-                  disabled={isSubmitting}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label>Upload Photo (Optional)</Label>
-                <Input
-                  id="image-upload"
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                  disabled={isSubmitting}
-                />
-
-                <Label
-                  htmlFor="image-upload"
-                  className={`flex items-center gap-2 p-3 border-2 border-dashed rounded-md transition-colors ${
-                    isSubmitting
-                      ? 'cursor-not-allowed bg-muted/50'
-                      : 'cursor-pointer hover:border-primary hover:bg-primary/10'
-                  }`}
+                <h2
+                  id="patient-testimonials-heading"
+                  className="mt-1 text-[21px] font-extrabold leading-tight tracking-tight text-[#0F2942] sm:text-[24px]"
                 >
-                  <Paperclip className="w-4 h-4 text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground">
-                    Click to upload a profile photo
-                  </span>
-                </Label>
+                  What Our Patients Say
+                </h2>
 
-                {imagePreview && (
-                  <div className="mt-2 relative w-24 h-24">
-                    <img
-                      src={imagePreview}
-                      alt="Selected preview"
-                      className="w-full h-full object-cover rounded-md"
-                    />
-                    {!isSubmitting && (
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="icon"
-                        className="absolute -top-2 -right-2 h-6 w-6 rounded-full"
-                        onClick={removeImage}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    )}
-                  </div>
-                )}
+                <p className="mt-1 text-[12px] leading-relaxed text-slate-500 sm:text-[13px]">
+                  Real stories of recovery, hospital coordination, and
+                  compassionate care across India.
+                </p>
               </div>
-            </CardContent>
 
-            <CardFooter className="flex justify-end gap-2">
-              <Link to="/">
-                <Button type="button" variant="outline" disabled={isSubmitting}>
-                  Cancel
-                </Button>
-              </Link>
+              <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200/80 bg-amber-50/80 px-3 py-1.5">
+                <Star
+                  size={15}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className="fill-[#FFC107] text-[#FFC107]"
+                />
+                <span className="text-[13px] font-extrabold text-[#0F2942]">
+                  4.9
+                </span>
+                <span className="text-[11px] font-medium text-slate-500">
+                  / 5.0
+                </span>
+              </div>
+            </div>
+          </div>
 
-              <Button type="submit" variant="medical" disabled={isSubmitting}>
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Submitting...
-                  </>
-                ) : (
-                  "Submit Review"
-                )}
-              </Button>
-            </CardFooter>
-          </form>
-        </Card>
+          {/* Featured Video Spotlight */}
+          <FeaturedVideoReview onPlay={handlePlayVideo} />
+
+          {/* Approved Community Reviews */}
+          <ReviewList
+            reviews={reviews}
+            isLoading={isLoadingReviews}
+            error={reviewsError}
+            onRetry={fetchApprovedReviews}
+          />
+
+          {/* Patient Gallery CTA Banner */}
+          <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-gradient-to-r from-[#0F2942] to-[#163B5C] p-4 text-white shadow-[0_10px_24px_-8px_rgba(15,41,66,0.25)] sm:flex-row sm:p-5">
+            <div className="flex items-center gap-3 text-center sm:text-left">
+              <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-cyan-300 sm:flex">
+                <Images size={20} aria-hidden="true" />
+              </div>
+
+              <div>
+                <p className="text-[14px] font-bold leading-snug text-white">
+                  Explore 40+ Real Patient Moments
+                </p>
+                <p className="mt-0.5 text-[11.5px] text-slate-300">
+                  See photos and journeys from families across 15+ countries.
+                </p>
+              </div>
+            </div>
+
+            <Link
+              to="/patients-gallery"
+              className="group inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-[#0F2942] shadow-xs transition-colors hover:bg-slate-100 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F2942] sm:w-auto"
+            >
+              <span>View Patient Gallery</span>
+              <ArrowRight
+                size={16}
+                strokeWidth={2.2}
+                aria-hidden="true"
+                className="transition-transform duration-200 group-hover:translate-x-0.5"
+              />
+            </Link>
+          </div>
+        </section>
       </div>
 
-      <Footer />
-    </>
+      {/* Lazy-loaded Video Dialog */}
+      {showVideo && (
+        <Suspense
+          fallback={
+            <div
+              role="status"
+              className="fixed bottom-4 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-2 rounded-xl bg-[#0F2942] px-4 py-3 text-xs text-white shadow-lg"
+            >
+              <Loader2
+                size={17}
+                aria-hidden="true"
+                className="animate-spin"
+              />
+              <span>Loading video player...</span>
+            </div>
+          }
+        >
+          <ReviewVideoDialog onClose={handleCloseVideo} />
+        </Suspense>
+      )}
+    </main>
   );
 };
 
-export default LeaveReviewPage;
+export default ReviewsPage;
