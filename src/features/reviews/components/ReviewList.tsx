@@ -1,4 +1,10 @@
-import { memo } from "react";
+import {
+    lazy,
+    memo,
+    Suspense,
+    useCallback,
+    useState,
+} from "react";
 
 import {
     AlertCircle,
@@ -11,6 +17,9 @@ import ReviewCard from "./ReviewCard";
 import type {
     PatientReview,
 } from "../reviews.types";
+import type { ReviewLightboxState } from "./ReviewImageDialog";
+
+const ReviewImageDialog = lazy(() => import("./ReviewImageDialog"));
 
 interface ReviewListProps {
     reviews: readonly PatientReview[];
@@ -54,6 +63,23 @@ const ReviewList = memo(function ReviewList({
     onRetry,
 }: ReviewListProps) {
     const hasReviews = reviews.length > 0;
+    const [activeLightbox, setActiveLightbox] =
+        useState<ReviewLightboxState | null>(null);
+
+    const handleImageSelect = useCallback(
+        (
+            images: readonly string[],
+            initialIndex: number,
+            caption: string
+        ) => {
+            setActiveLightbox({ images, initialIndex, caption });
+        },
+        []
+    );
+
+    const handleCloseLightbox = useCallback(() => {
+        setActiveLightbox(null);
+    }, []);
 
     return (
         <div
@@ -130,9 +156,19 @@ const ReviewList = memo(function ReviewList({
                         <ReviewCard
                             key={review._id}
                             review={review}
+                            onImageSelect={handleImageSelect}
                         />
                     ))}
                 </div>
+            )}
+
+            {activeLightbox && (
+                <Suspense fallback={null}>
+                    <ReviewImageDialog
+                        lightbox={activeLightbox}
+                        onClose={handleCloseLightbox}
+                    />
+                </Suspense>
             )}
         </div>
     );

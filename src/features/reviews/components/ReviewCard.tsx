@@ -7,6 +7,7 @@ import {
     Quote,
     Star,
     ThumbsUp,
+    ZoomIn,
 } from "lucide-react";
 
 import {
@@ -20,6 +21,11 @@ import type {
 
 interface ReviewCardProps {
     review: PatientReview;
+    onImageSelect?: (
+        images: readonly string[],
+        initialIndex: number,
+        caption: string
+    ) => void;
 }
 
 function formatReviewDate(isoDate?: string): string | null {
@@ -44,6 +50,7 @@ function getInitials(label: string): string {
 
 const ReviewCard = memo(function ReviewCard({
     review,
+    onImageSelect,
 }: ReviewCardProps) {
     const reviewText =
         review.experience || review.review || "";
@@ -160,20 +167,37 @@ const ReviewCard = memo(function ReviewCard({
             {/* Attached Patient Photos (if provided) */}
             {mediaUrls.length > 0 && (
                 <div className="mt-3 grid grid-cols-3 gap-2">
-                    {mediaUrls.slice(0, 3).map((url, idx) => (
-                        <div
-                            key={`${review._id}-media-${idx}`}
-                            className="aspect-[4/3] overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100"
-                        >
-                            <img
-                                src={url}
-                                alt={`Patient shared photo ${idx + 1}`}
-                                loading="lazy"
-                                decoding="async"
-                                className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-                            />
-                        </div>
-                    ))}
+                    {mediaUrls.slice(0, 3).map((url, idx, displayedImages) => {
+                        const caption = `${reviewCountry} • ${services[0] || "Patient Experience"}`;
+
+                        return (
+                            <button
+                                key={`${review._id}-media-${idx}`}
+                                type="button"
+                                aria-label={`Enlarge patient photo ${idx + 1} of ${displayedImages.length}`}
+                                aria-haspopup="dialog"
+                                onClick={() =>
+                                    onImageSelect?.(displayedImages, idx, caption)
+                                }
+                                className="group/photo relative aspect-[4/3] cursor-zoom-in overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008F91] focus-visible:ring-offset-1"
+                            >
+                                <img
+                                    src={url}
+                                    alt={`Patient shared photo ${idx + 1}`}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="h-full w-full object-cover transition-transform duration-300 group-hover/photo:scale-105"
+                                />
+
+                                <span
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute bottom-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-slate-950/65 text-white shadow-xs transition-transform duration-200 group-hover/photo:scale-110"
+                                >
+                                    <ZoomIn size={12} />
+                                </span>
+                            </button>
+                        );
+                    })}
                 </div>
             )}
 
