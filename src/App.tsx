@@ -34,6 +34,7 @@ const VisaAndTravel = lazy(() => import("./pages/VisaAndTravel"));
 const CultureAndLanguage = lazy(() => import("./pages/CultureAndLanguage"));
 const PostTreatment = lazy(() => import("./pages/PostTreatment"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
+const MobileCompanyPage = lazy(() => import("./pages/MobileCompanyPage"));
 const TreatmentsPage = lazy(() => import("./pages/TreatmentsPage"));
 const TreatmentDetailPage = lazy(() => import("./pages/TreatmentDetailPage"));
 
@@ -48,6 +49,15 @@ const queryClient = new QueryClient();
 const HomeRoute = () => {
   const isMobile = useIsMobile();
   return isMobile ? <MobileIndex /> : <Index />;
+};
+
+const ContactRoute = () => {
+  const isMobile = useIsMobile();
+  return isMobile ? (
+    <MobileCompanyPage initialSection="contact" />
+  ) : (
+    <ContactPage />
+  );
 };
 
 const HeaderSwitch = () => {
@@ -103,7 +113,19 @@ const App = () => (
             <Route path="/east-africa-ivf" element={<EastAfrica />} />
             <Route path="/netherlands-ivf" element={<NetherLand />} />
             <Route path="/arabs-golf-ivf" element={<ArabeGolf />} />
-            <Route path="/contact" element={<ContactPage />} />
+            <Route
+              path="/about-us"
+              element={<MobileCompanyPage initialSection="about" />}
+            />
+            <Route
+              path="/about"
+              element={<MobileCompanyPage initialSection="about" />}
+            />
+            <Route
+              path="/why-choose-us"
+              element={<MobileCompanyPage initialSection="why-choose-us" />}
+            />
+            <Route path="/contact" element={<ContactRoute />} />
 
 
 

@@ -25,9 +25,9 @@ const SERVICE_ROUTES = [
 
 const NAV_ITEMS = [
   { label: "Services", to: "/", hash: "#services" },
-  { label: "About Us", to: "/", hash: "#about" },
+  { label: "About Us", to: "/about-us" },
   { label: "Partners", to: "/", hash: "#collaborate" },
-  { label: "Why Choose Us", to: "/", hash: "#why-us" },
+  { label: "Why Choose Us", to: "/why-choose-us" },
   { label: "Contact", to: "/contact" },
   { label: "Blog", to: "/blog" },
   { label: "Patient Reviews", to: "/leave-review" },

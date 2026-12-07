@@ -11,9 +11,10 @@ import {
 import logo from "@/assets/logoImage-red.png";
 
 const QUICK_LINKS = [
+  { name: "About Us", link: "/about-us" },
+  { name: "Why Choose Us", link: "/why-choose-us" },
   { name: "Doctors & Faculty", link: "/#specialists" },
   { name: "Treatments", link: "/treatments" },
-  { name: "Patient Stories", link: "/#patient-stories" },
   { name: "Patient Gallery", link: "/patients-gallery" },
   { name: "Contact Us", link: "/contact" },
 ];
