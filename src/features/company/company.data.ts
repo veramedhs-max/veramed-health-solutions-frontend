@@ -40,9 +40,9 @@ export const COMPANY_SECTION_SEO: Record<
   { title: string; description: string; canonical: string }
 > = {
   about: {
-    title: "About Us | Veramed Health Solutions",
+    title: "About Veramed Health Solutions | International Medical Tourism India",
     description:
-      "Founded in 2016 by Mr. Shah Fahad, Veramed Health Solutions guides international patients to India's top JCI & NABH accredited hospitals with compassionate end-to-end care.",
+      "Veramed Health Solutions connects international patients with leading hospitals, experienced doctors and advanced medical treatment facilities in India.",
     canonical: "https://veramedhealthsolutions.com/about-us",
   },
   "why-choose-us": {
@@ -65,26 +65,79 @@ export const ABOUT_TRUST_METRICS: readonly TrustMetric[] = [
   { value: "4.9/5", label: "Patient Rating", accent: "teal" },
 ];
 
+export const ABOUT_SPECIALTIES: readonly string[] = [
+  "Cancer Treatment",
+  "Cardiac Surgery",
+  "Organ Transplantation",
+  "Orthopaedics",
+  "Neurology",
+  "Kidney & Liver Care",
+] as const;
+
 export const CORE_VALUES: readonly CoreValueItem[] = [
   {
-    id: "integrity",
-    title: "Clinical Integrity First",
+    id: "patient-centred",
+    title: "Patient-Centred Care",
     description:
-      "We match every patient strictly to qualified specialists and JCI/NABH accredited hospitals based on medical need.",
+      "Your medical needs and comfort guide every decision we coordinate.",
   },
   {
-    id: "transparency",
-    title: "100% Transparent Estimates",
+    id: "clinical-integrity",
+    title: "Clinical Integrity",
     description:
-      "Patients pay hospitals directly with upfront treatment cost breakdowns and zero hidden facilitation markups.",
+      "Verified specialists and institutions; treating doctors lead all care.",
   },
   {
-    id: "compassion",
-    title: "Human-First Support",
+    id: "transparent-costs",
+    title: "Transparent Costs",
     description:
-      "From visa letters to airport arrival and language interpretation, our team stands beside your family at every step.",
+      "Clear hospital estimates shared upfront before you plan travel.",
+  },
+  {
+    id: "personalised-assistance",
+    title: "Personalised Support",
+    description:
+      "Tailored medical and travel assistance built around your family.",
+  },
+  {
+    id: "international-support",
+    title: "End-to-End Logistics",
+    description:
+      "Appointments, medical visas, transfers, and stays handled smoothly.",
+  },
+  {
+    id: "compassion-trust",
+    title: "Compassion & Trust",
+    description:
+      "Built on honesty, empathy, respect, and long-term patient trust.",
   },
 ];
+
+export const INTERNATIONAL_SERVICE_GROUPS = {
+  clinical: {
+    label: "Medical Care",
+    items: [
+      "Free Initial Medical Opinion Coordination",
+      "Hospital and Doctor Selection",
+      "Cancer Treatment in India",
+      "Heart Treatment and Cardiac Surgery",
+      "Kidney and Liver Transplant Coordination",
+      "Bone Marrow Transplant Coordination",
+    ],
+  },
+  travel: {
+    label: "Travel & Support",
+    items: [
+      "Affordable Treatment Packages",
+      "Medical Visa Assistance",
+      "Hospital Appointment Coordination",
+      "Airport Pickup and Drop",
+      "Accommodation and Guest House Assistance",
+      "Language and Translation Support",
+      "Follow-up Consultation Coordination",
+    ],
+  },
+} as const;
 
 export const REGIONS_SERVED: readonly RegionServedItem[] = [
   {
