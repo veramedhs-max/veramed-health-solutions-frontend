@@ -1,399 +1,419 @@
-import { memo } from "react";
+import { lazy, memo, Suspense, useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  Award,
-  Building2,
-  Calendar,
-  Compass,
-  Globe,
-  HeartHandshake,
+  ArrowUpRight,
+  Check,
   MapPin,
-  Quote,
-  ShieldCheck,
-  Star,
-  Users,
+  MessageCircle,
+  Plane,
+  Stethoscope,
 } from "lucide-react";
 
-import heroVisual from "@/assets/serviceSection.jpeg";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import heroVisual from "@/assets/image.png";
 import {
+  ABOUT_SPECIALTIES,
   ABOUT_TRUST_METRICS,
+  COMPANY_CONTACT,
   CORE_VALUES,
+  INTERNATIONAL_SERVICE_GROUPS,
   PARTNER_HOSPITALS,
 } from "../company.data";
-import type { CompanySectionId } from "../company.types";
 
-interface CompanyAboutSectionProps {
-  onNavigateSection: (sectionId: CompanySectionId) => void;
-}
+const ConsultationForm = lazy(
+  () => import("@/components/ConsultationModal")
+);
 
-const VALUE_ICONS = {
-  integrity: ShieldCheck,
-  transparency: Compass,
-  compassion: HeartHandshake,
-} as const;
+type ServiceTabKey = keyof typeof INTERNATIONAL_SERVICE_GROUPS;
 
-const CompanyAboutSection = memo(function CompanyAboutSection({
-  onNavigateSection,
-}: CompanyAboutSectionProps) {
+const SectionEyebrow = ({ label }: { label: string }) => (
+  <div className="flex items-center gap-2">
+    <span aria-hidden="true" className="h-[2px] w-5 rounded-full bg-[#C81018]" />
+    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#C81018]">
+      {label}
+    </span>
+  </div>
+);
+
+const CompanyAboutSection = memo(function CompanyAboutSection() {
+  const [serviceTab, setServiceTab] = useState<ServiceTabKey>("clinical");
+  const [isConsultationOpen, setIsConsultationOpen] = useState(false);
+  const activeServices = INTERNATIONAL_SERVICE_GROUPS[serviceTab].items;
+
+  const handleFreeOpinionClick = useCallback(() => {
+    setIsConsultationOpen(true);
+  }, []);
+
+  const handleConsultClick = useCallback(() => {
+    const encoded = encodeURIComponent(COMPANY_CONTACT.WHATSAPP_DEFAULT_TEXT);
+    window.open(
+      `https://wa.me/${COMPANY_CONTACT.WHATSAPP_NUMBER}?text=${encoded}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  }, []);
+
   return (
-    <section
-      id="about"
-      aria-labelledby="mobile-about-heading"
-      className="scroll-mt-[7.5rem] bg-[#F4F7F8]"
-    >
-      {/* Editorial Hero Canvas with Signature Veramed Wave */}
-      <div className="relative overflow-hidden bg-gradient-to-b from-white via-white to-[#EEF6F6] px-4 pt-5 pb-12">
-        {/* Ambient Brand Glows */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-14 -right-14 h-44 w-44 rounded-full bg-[#128C7E]/12 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-24 -left-16 h-40 w-40 rounded-full bg-[#C81018]/8 blur-3xl"
-        />
+    <Dialog open={isConsultationOpen} onOpenChange={setIsConsultationOpen}>
+      <section
+        id="about"
+        aria-labelledby="mobile-about-heading"
+        className="scroll-mt-[7.5rem] bg-white text-[#0F2942]"
+      >
+        {/* ───────────── 1. Clean Editorial Hero ───────────── */}
+        <div className="mx-auto max-w-lg px-5 pt-6 pb-8">
+          <SectionEyebrow label="International Medical Tourism · India" />
 
-        <div className="relative z-10 mx-auto max-w-lg">
-          {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#128C7E]/25 bg-[#EDF7F6] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0E6B60]">
-            <ShieldCheck
-              size={13}
-              aria-hidden="true"
-              className="shrink-0 text-[#C81018]"
-            />
-            <span>ISO Certified Partner • Since 2016</span>
-          </div>
-
-          {/* Editorial Headline */}
           <h1
             id="mobile-about-heading"
-            className="mt-3 font-serif text-[clamp(25px,7vw,31px)] font-bold leading-[1.16] tracking-tight text-[#0F2942]"
+            className="mt-3 font-serif text-[clamp(26px,7.2vw,32px)] font-bold leading-[1.15] tracking-tight text-[#0F2942]"
           >
-            Compassionate Global Healthcare,{" "}
-            <span className="relative inline-block text-[#C81018]">
-              Guided With Care
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 160 10"
-                preserveAspectRatio="none"
-                className="absolute -bottom-1 left-0 h-2 w-full text-[#C81018]"
-              >
-                <path
-                  d="M2 7 Q 80 1 158 6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
+            World-Class Medical Treatment in India,{" "}
+            <span className="text-[#C81018]">Guided With Care.</span>
           </h1>
 
-          <p className="mt-3 text-[13px] font-medium leading-[1.6] text-slate-600">
-            Veramed Health Solutions connects international patients with
-            India’s finest JCI &amp; NABH accredited hospitals — combining
-            medical expertise, transparent pricing, and warm personal support.
+          <p className="mt-3 text-[13.5px] leading-[1.65] text-slate-600">
+            Your trusted partner for healthcare in India — connecting
+            international patients with leading hospitals, experienced doctors,
+            clear treatment estimates, and end-to-end medical travel support.
           </p>
 
-          {/* Editorial Visual Card */}
-          <div className="relative mt-4 overflow-hidden rounded-2xl bg-slate-100 shadow-[0_14px_32px_-12px_rgba(15,41,66,0.28)] ring-1 ring-slate-200/90">
+          {/* Primary Action Row */}
+          <div className="mt-5 flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleFreeOpinionClick}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#C81018] px-3.5 py-2.5 text-[12.5px] font-bold text-white shadow-[0_8px_20px_-8px_rgba(200,16,24,0.55)] transition-all hover:bg-[#AE0D14] active:scale-[0.98]"
+            >
+              <span>Free Medical Opinion</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleConsultClick}
+              className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-[12.5px] font-bold text-[#0F2942] transition-colors hover:bg-slate-50 active:scale-[0.98]"
+            >
+              <MessageCircle
+                size={14}
+                aria-hidden="true"
+                className="text-[#128C7E]"
+              />
+              <span>Consult</span>
+            </button>
+          </div>
+
+          {/* Clean Visual Frame (No Competing Corner Badges) */}
+          <figure className="relative mt-6 overflow-hidden rounded-2xl bg-slate-100 ring-1 ring-slate-200/80">
             <img
               src={heroVisual}
-              alt="Veramed Health Solutions international medical coordination team assisting patients in India"
-              className="aspect-[16/9] w-full object-cover object-center"
+              alt="Veramed Health Solutions international patient coordination in India"
+              className="aspect-[16/10] w-full object-cover object-center"
               loading="eager"
               fetchPriority="high"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081524]/80 via-[#081524]/20 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1F33]/80 via-[#0B1F33]/25 to-transparent"
             />
-
-            <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
-              <div>
-                <span className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-[#0F2942]/80 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
-                  <MapPin
-                    size={11}
-                    aria-hidden="true"
-                    className="text-emerald-400 shrink-0"
-                  />
-                  <span>Gurugram, Delhi NCR • India</span>
-                </span>
-                <p className="mt-1.5 text-[12.5px] font-bold leading-snug text-white">
-                  Trusted International Patient Concierge
-                </p>
-              </div>
-
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-white/95 px-2.5 py-1 text-[11px] font-extrabold text-[#0F2942] shadow-sm">
-                <Calendar
+            <figcaption className="absolute inset-x-3.5 bottom-3 flex items-center justify-between text-[11px] font-medium text-white/95">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin
                   size={12}
                   aria-hidden="true"
-                  className="text-[#C81018]"
+                  className="text-emerald-400 shrink-0"
                 />
-                <span>Est. 2016</span>
+                <span>Gurugram, Delhi NCR · India</span>
               </span>
-            </div>
-          </div>
+              <span className="font-semibold text-white/80">Est. 2016</span>
+            </figcaption>
+          </figure>
 
-          {/* 3-Metric Trust Strip */}
-          <div className="mt-4 grid grid-cols-3 divide-x divide-slate-200/90 rounded-2xl border border-slate-200/90 bg-white px-2 py-3 shadow-[0_8px_22px_-10px_rgba(15,41,66,0.12)]">
-            {ABOUT_TRUST_METRICS.map((metric) => {
-              const Icon =
-                metric.accent === "teal"
-                  ? Star
-                  : metric.accent === "crimson"
-                    ? Globe
-                    : Award;
-
-              const iconColor =
-                metric.accent === "teal"
-                  ? "fill-[#FFC107] text-[#FFC107]"
-                  : metric.accent === "crimson"
-                    ? "text-[#C81018]"
-                    : "text-[#128C7E]";
-
-              return (
-                <div
-                  key={metric.label}
-                  className="flex flex-col items-center justify-center px-1.5 text-center"
-                >
-                  <div className="flex items-center gap-1">
-                    <Icon
-                      size={14}
-                      aria-hidden="true"
-                      className={`shrink-0 ${iconColor}`}
-                    />
-                    <span className="text-[15px] font-extrabold leading-none tracking-tight text-[#0F2942]">
-                      {metric.value}
-                    </span>
-                  </div>
-                  <span className="mt-1 text-[10px] font-semibold leading-tight text-slate-500">
-                    {metric.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          {/* Architectural Hairline Metric Strip */}
+          <dl className="mt-6 grid grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 py-4">
+            {ABOUT_TRUST_METRICS.map((metric) => (
+              <div key={metric.label} className="px-2 text-center">
+                <dd className="font-serif text-[20px] font-bold leading-none text-[#0F2942]">
+                  {metric.value}
+                </dd>
+                <dt className="mt-1.5 text-[10.5px] font-medium leading-tight text-slate-500">
+                  {metric.label}
+                </dt>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        {/* Bottom Signature Veramed Wave Divider */}
-        <svg
-          viewBox="0 0 400 65"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 z-20 h-[32px] w-full"
-        >
-          <path
-            d="M150 48 C230 15 306 90 400 0 L400 65 L150 65 Z"
-            fill="#E50914"
-          />
-          <path
-            d="M0 57 C100 10 190 75 280 55 C340 55 380 44 400 30 L400 65 L0 65 Z"
-            fill="#F4F7F8"
-          />
-          <path
-            d="M0 58 C65 12 140 55 215 65"
-            fill="none"
-            stroke="#008F91"
-            strokeWidth="3"
-          />
-        </svg>
-      </div>
+        {/* ───────────── 2. Our Story (Soft Surface) ───────────── */}
+        <div className="border-t border-slate-200/75 bg-[#F6F9F9]">
+          <div className="mx-auto max-w-lg px-5 py-9">
+            <SectionEyebrow label="Our Story" />
 
-      {/* Story, Founder, Mission & Hospital Network Body */}
-      <div className="mx-auto max-w-lg space-y-4 px-4 pt-3 pb-7">
-        {/* Our Story Card */}
-        <article className="relative overflow-hidden rounded-2xl border border-slate-200/85 bg-white p-4 shadow-[0_6px_22px_-8px_rgba(15,41,66,0.08)]">
-          <div
-            aria-hidden="true"
-            className="absolute inset-y-4 left-0 w-[3px] rounded-r-full bg-gradient-to-b from-[#128C7E] to-[#0F2942]"
-          />
-
-          <div className="pl-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#128C7E]">
-              Our Story
-            </span>
-            <h2 className="mt-1 text-[18px] font-extrabold leading-snug tracking-tight text-[#0F2942]">
-              Bridging Families to World-Class Treatment in India
+            <h2 className="mt-2.5 font-serif text-[22px] font-bold leading-[1.25] tracking-tight text-[#0F2942]">
+              Connecting Patients Worldwide to Quality Healthcare in India
             </h2>
-            <p className="mt-2 text-[12.5px] leading-[1.65] text-slate-600">
-              Founded in{" "}
-              <strong className="font-bold text-[#0F2942]">2016</strong> by{" "}
-              <strong className="font-bold text-[#0F2942]">
-                Mr. Shah Fahad
-              </strong>
-              , Veramed Health Solutions began in Delhi NCR with a clear
-              purpose: make international medical travel safe, transparent, and
-              deeply human.
-            </p>
-            <p className="mt-2 text-[12.5px] leading-[1.65] text-slate-600">
-              With over{" "}
-              <strong className="font-bold text-[#0F2942]">
-                13+ years of healthcare industry experience
-              </strong>
-              , we guide families from Africa, CIS, the Middle East, Europe, and
-              South Asia through every clinical and travel milestone.
-            </p>
-          </div>
-        </article>
 
-        {/* Founder Leadership Spotlight Card */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F2942] via-[#133554] to-[#0B1E32] p-4 text-white shadow-[0_14px_30px_-10px_rgba(15,41,66,0.42)]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-[#128C7E]/25 blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full bg-[#C81018]/20 blur-2xl"
-          />
-
-          <div className="relative z-10">
-            <div className="flex items-center gap-3">
-              <div
-                aria-hidden="true"
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-gradient-to-br from-[#128C7E] to-[#0B5C53] text-[15px] font-extrabold tracking-wide text-white shadow-inner"
-              >
-                SF
-              </div>
-              <div className="min-w-0">
-                <span className="inline-block rounded-full bg-white/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.12em] text-cyan-300">
-                  Founder &amp; Leadership
-                </span>
-                <h3 className="mt-0.5 text-[16px] font-extrabold leading-tight text-white">
+            <div className="mt-3.5 space-y-3 text-[13.5px] leading-[1.7] text-slate-600">
+              <p>
+                Founded in{" "}
+                <strong className="font-semibold text-[#0F2942]">2016</strong> by{" "}
+                <strong className="font-semibold text-[#0F2942]">
                   Mr. Shah Fahad
-                </h3>
-                <p className="text-[11px] font-medium text-slate-300">
-                  Founder, Veramed Health Solutions • 13+ Yrs Exp
-                </p>
-              </div>
-            </div>
+                </strong>
+                , Veramed Health Solutions was established to make medical
+                treatment in India accessible, transparent, and well-organised for
+                international families.
+              </p>
 
-            <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.06] p-3">
-              <Quote
-                size={14}
-                aria-hidden="true"
-                className="mb-1 text-cyan-300/70"
-              />
-              <p className="text-[12px] italic leading-[1.6] text-slate-100">
-                “When a family travels thousands of miles for medical care, they
-                deserve more than appointments — they deserve honesty, clinical
-                clarity, and a partner who stands beside them like family.”
+              <p>
+                We assist patients from{" "}
+                <strong className="font-semibold text-[#0F2942]">
+                  Africa, CIS countries, the Middle East, Europe
+                </strong>{" "}
+                and worldwide — simplifying hospital selection, doctor opinions,
+                cost estimates, and medical travel from start to recovery.
               </p>
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-2">
-              <Link
-                to="/meet-out-team"
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-white px-3.5 py-2 text-[11.5px] font-bold text-[#0F2942] shadow-xs transition-transform active:scale-[0.98]"
-              >
-                <Users size={13} aria-hidden="true" className="text-[#128C7E]" />
-                <span>Meet Our Team</span>
-                <ArrowRight size={13} aria-hidden="true" />
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => onNavigateSection("contact")}
-                className="inline-flex min-h-[38px] items-center gap-1 rounded-xl border border-white/20 bg-white/10 px-3 py-2 text-[11.5px] font-semibold text-white transition-colors hover:bg-white/15 active:scale-[0.98]"
-              >
-                <span>Talk to Desk</span>
-              </button>
+            {/* Quiet Specialty Focus Strip */}
+            <div className="mt-5 border-t border-slate-200/80 pt-4">
+              <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                Key Specialities Coordinated
+              </p>
+              <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                {ABOUT_SPECIALTIES.map((specialty) => (
+                  <li
+                    key={specialty}
+                    className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#0F2942]"
+                  >
+                    {specialty}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
 
-        {/* Mission & Core Values */}
-        <div className="rounded-2xl border border-slate-200/85 bg-white p-4 shadow-[0_6px_22px_-8px_rgba(15,41,66,0.08)]">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <span className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#C81018]">
-                Mission &amp; Values
+        {/* ───────────── 3. Founder & Leadership ───────────── */}
+        <div className="border-t border-slate-200/75 bg-white">
+          <div className="mx-auto max-w-lg px-5 py-9">
+            <figure className="rounded-3xl bg-gradient-to-br from-[#C81018] via-[#B50D15] to-[#8F0810] p-6 text-white shadow-[0_18px_36px_-18px_rgba(181,13,21,0.55)]">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-rose-100/90">
+                Founder &amp; Leadership
               </span>
-              <h3 className="mt-0.5 text-[16px] font-extrabold text-[#0F2942]">
-                Built Around Patient Trust
-              </h3>
-            </div>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EDF7F6] text-[#128C7E]">
-              <HeartHandshake size={18} aria-hidden="true" />
-            </div>
-          </div>
 
-          <p className="mt-2 rounded-xl bg-[#F8FAFA] p-3 text-[12px] leading-[1.6] text-slate-600 border border-slate-100">
-            To empower international patients with safe, ethical, and affordable
-            access to world-class Indian healthcare — backed by verified medical
-            guidance and end-to-end personal care.
-          </p>
+              <blockquote className="mt-3.5 font-serif text-[16.5px] leading-[1.6] text-white">
+                “When a family travels thousands of miles for medical treatment,
+                they deserve honest guidance, transparent information, and a
+                partner who stands beside them throughout their healthcare
+                journey.”
+              </blockquote>
 
-          <div className="mt-3 space-y-2.5">
-            {CORE_VALUES.map((item) => {
-              const Icon =
-                VALUE_ICONS[item.id as keyof typeof VALUE_ICONS] ?? ShieldCheck;
-              return (
-                <div
-                  key={item.id}
-                  className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-2.5"
-                >
-                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#128C7E] shadow-2xs ring-1 ring-slate-200/70">
-                    <Icon size={15} aria-hidden="true" />
-                  </div>
+              <figcaption className="mt-5 flex items-center justify-between gap-3 border-t border-white/20 pt-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white font-serif text-[14px] font-bold text-[#B50D15] shadow-xs"
+                  >
+                    SF
+                  </span>
                   <div className="min-w-0">
-                    <h4 className="text-[12.5px] font-bold text-[#0F2942]">
-                      {item.title}
-                    </h4>
-                    <p className="mt-0.5 text-[11.5px] leading-[1.5] text-slate-600">
-                      {item.description}
+                    <p className="truncate text-[13.5px] font-bold text-white">
+                      Mr. Shah Fahad
+                    </p>
+                    <p className="truncate text-[11px] text-rose-100/90">
+                      Founder, Veramed Health Solutions
                     </p>
                   </div>
                 </div>
-              );
-            })}
+
+                <Link
+                  to="/meet-out-team"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/35 bg-white/10 px-3 py-1.5 text-[11.5px] font-semibold text-white transition-colors hover:bg-white hover:text-[#B50D15]"
+                >
+                  <span>Our Team</span>
+                  <ArrowUpRight size={13} aria-hidden="true" />
+                </Link>
+              </figcaption>
+            </figure>
           </div>
         </div>
 
-        {/* Premier Hospital Network Strip */}
-        <div className="rounded-2xl border border-slate-200/85 bg-white p-4 shadow-[0_6px_22px_-8px_rgba(15,41,66,0.08)]">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Building2
-                size={15}
-                aria-hidden="true"
-                className="text-[#C81018] shrink-0"
-              />
-              <h3 className="text-[13.5px] font-extrabold text-[#0F2942]">
-                Accredited Hospital Network
-              </h3>
-            </div>
-            <Link
-              to="/treatments"
-              className="text-[11px] font-bold text-[#128C7E] hover:underline"
-            >
-              Treatments →
-            </Link>
-          </div>
+        {/* ───────────── 4. Mission & 6 Core Values ───────────── */}
+        <div className="border-t border-slate-200/75 bg-[#F6F9F9]">
+          <div className="mx-auto max-w-lg px-5 py-9">
+            <SectionEyebrow label="Mission & Values" />
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            {PARTNER_HOSPITALS.map((hospital) => (
-              <div
-                key={hospital.name}
-                className="rounded-xl border border-slate-200/80 bg-[#F8FAFC] p-2.5"
+            <h2 className="mt-2.5 font-serif text-[22px] font-bold leading-[1.25] tracking-tight text-[#0F2942]">
+              Making Quality Healthcare in India Accessible Worldwide
+            </h2>
+
+            <p className="mt-2.5 text-[13px] leading-[1.65] text-slate-600">
+              We help international patients access suitable, affordable, and
+              quality treatment through reliable hospital coordination and
+              personalised care.
+            </p>
+
+            {/* Clean 2-Column Value Grid */}
+            <ol className="mt-5 grid grid-cols-2 gap-2.5">
+              {CORE_VALUES.map((item, idx) => (
+                <li
+                  key={item.id}
+                  className="rounded-2xl border border-slate-200/80 bg-white p-3.5"
+                >
+                  <span className="font-serif text-[12px] font-bold text-[#128C7E]">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="mt-1 text-[13px] font-bold leading-snug text-[#0F2942]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1 text-[11.5px] leading-[1.5] text-slate-600">
+                    {item.description}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
+        {/* ───────────── 5. International Patient Services (2-Tab Switcher) ───────────── */}
+        <div className="border-t border-slate-200/75 bg-white">
+          <div className="mx-auto max-w-lg px-5 py-9">
+            <SectionEyebrow label="International Patient Services" />
+
+            <h2 className="mt-2.5 font-serif text-[22px] font-bold leading-[1.25] tracking-tight text-[#0F2942]">
+              Complete Medical Tourism Assistance in India
+            </h2>
+
+            {/* Segmented Switcher — Keeps All 13 Services Crisp & Scannable */}
+            <div
+              role="tablist"
+              aria-label="Service categories"
+              className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-slate-200/80 bg-[#F4F7F8] p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={serviceTab === "clinical"}
+                onClick={() => setServiceTab("clinical")}
+                className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 text-[12px] font-bold transition-all ${serviceTab === "clinical"
+                  ? "bg-white text-[#0F2942] shadow-xs"
+                  : "text-slate-500 hover:text-[#0F2942]"
+                  }`}
               >
-                <span className="inline-block rounded-md bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800 border border-emerald-200/70">
-                  {hospital.accreditation}
-                </span>
-                <p className="mt-1.5 text-[11.5px] font-bold leading-snug text-[#0F2942]">
-                  {hospital.name}
+                <Stethoscope
+                  size={14}
+                  aria-hidden="true"
+                  className={
+                    serviceTab === "clinical" ? "text-[#C81018]" : "text-slate-400"
+                  }
+                />
+                <span>Medical Care (6)</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={serviceTab === "travel"}
+                onClick={() => setServiceTab("travel")}
+                className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 text-[12px] font-bold transition-all ${serviceTab === "travel"
+                  ? "bg-white text-[#0F2942] shadow-xs"
+                  : "text-slate-500 hover:text-[#0F2942]"
+                  }`}
+              >
+                <Plane
+                  size={14}
+                  aria-hidden="true"
+                  className={
+                    serviceTab === "travel" ? "text-[#128C7E]" : "text-slate-400"
+                  }
+                />
+                <span>Travel &amp; Support (7)</span>
+              </button>
+            </div>
+
+            <ul className="mt-4 divide-y divide-slate-100 border-y border-slate-200/80">
+              {activeServices.map((service) => (
+                <li
+                  key={service}
+                  className="flex items-center gap-3 py-3 text-[13px] font-medium text-[#0F2942]"
+                >
+                  <Check
+                    size={15}
+                    strokeWidth={2.4}
+                    aria-hidden="true"
+                    className="shrink-0 text-[#128C7E]"
+                  />
+                  <span>{service}</span>
+                </li>
+              ))}
+            </ul>
+
+            {/* Compact Accredited Hospitals Footer Row */}
+            <div className="mt-6">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                  Accredited Hospital Network
                 </p>
-                <p className="mt-0.5 text-[10px] font-medium text-slate-500">
-                  {hospital.city}
+                <Link
+                  to="/treatments"
+                  className="inline-flex items-center gap-1 text-[12px] font-bold text-[#128C7E]"
+                >
+                  <span>Explore Treatments</span>
+                  <ArrowRight size={13} aria-hidden="true" />
+                </Link>
+              </div>
+
+              <div className="mt-2.5 grid grid-cols-2 gap-2">
+                {PARTNER_HOSPITALS.map((hospital) => (
+                  <div
+                    key={hospital.name}
+                    className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-[#FAFBFB] px-3 py-2.5"
+                  >
+                    <p className="text-[12px] font-bold leading-snug text-[#0F2942]">
+                      {hospital.name}
+                    </p>
+                    <div className="mt-1 flex items-center justify-between gap-1 text-[10px]">
+                      <span className="text-slate-500">{hospital.city}</span>
+                      <span className="font-bold text-[#0E6B60]">
+                        {hospital.accreditation}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {isConsultationOpen && (
+        <DialogContent className="sm:max-w-[480px] max-w-[94vw] rounded-2xl p-0 border-none overflow-hidden">
+          <Suspense
+            fallback={
+              <div
+                role="status"
+                className="flex min-h-[250px] flex-col items-center justify-center gap-3"
+              >
+                <div
+                  aria-hidden="true"
+                  className="h-8 w-8 rounded-full border-2 border-slate-200 border-t-[#C81018] motion-safe:animate-spin"
+                />
+                <p className="text-sm font-medium text-slate-600">
+                  Loading consultation form...
                 </p>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+            }
+          >
+            <ConsultationForm
+              initialMessage="Requesting a Free Medical Opinion"
+              onSuccess={() => setIsConsultationOpen(false)}
+            />
+          </Suspense>
+        </DialogContent>
+      )}
+    </Dialog>
   );
 });
 
