@@ -39,6 +39,27 @@ export interface PatientReview {
     createdAt?: string;
 }
 
+// Curated Cloudinary Video Story Input
+export interface VideoStoryInput {
+    readonly id: string;
+    readonly title: string;
+    readonly specialtyBadge: string;
+    readonly quote: string;
+    readonly country: string;
+    readonly flag?: string;
+    readonly treatment: string;
+    readonly hospital: string;
+    readonly rating: ReviewRating;
+    readonly rawVideoUrl: string;
+    readonly customPosterUrl?: string;
+}
+
+// Resolved Video Story (with f_auto,q_auto video & poster URLs)
+export interface VideoStory extends VideoStoryInput {
+    readonly videoUrl: string;
+    readonly posterUrl?: string;
+}
+
 // Review Form State
 export interface ReviewFormValues {
     rating: ReviewRating | 0;

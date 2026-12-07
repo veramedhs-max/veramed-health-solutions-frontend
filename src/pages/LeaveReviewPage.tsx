@@ -21,6 +21,7 @@ import {
   ReviewHero,
   ReviewList,
   useApprovedReviews,
+  type VideoStory,
 } from "@/features/reviews";
 
 const ReviewVideoDialog = lazy(
@@ -31,14 +32,15 @@ const ReviewVideoDialog = lazy(
 );
 
 const ReviewsPage = () => {
-  const [showVideo, setShowVideo] = useState(false);
+  const [activeVideoStory, setActiveVideoStory] =
+    useState<VideoStory | null>(null);
 
-  const handlePlayVideo = useCallback(() => {
-    setShowVideo(true);
+  const handlePlayVideo = useCallback((story: VideoStory) => {
+    setActiveVideoStory(story);
   }, []);
 
   const handleCloseVideo = useCallback(() => {
-    setShowVideo(false);
+    setActiveVideoStory(null);
   }, []);
 
   const {
@@ -148,7 +150,7 @@ const ReviewsPage = () => {
       </div>
 
       {/* Lazy-loaded Video Dialog */}
-      {showVideo && (
+      {activeVideoStory && (
         <Suspense
           fallback={
             <div
@@ -164,7 +166,10 @@ const ReviewsPage = () => {
             </div>
           }
         >
-          <ReviewVideoDialog onClose={handleCloseVideo} />
+          <ReviewVideoDialog
+            story={activeVideoStory}
+            onClose={handleCloseVideo}
+          />
         </Suspense>
       )}
     </main>
