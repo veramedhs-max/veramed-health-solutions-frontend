@@ -171,8 +171,8 @@ const MobileCompanyPage = ({
 
       <main>
         <CompanyAboutSection />
-        {/* <CompanyWhyChooseSection onNavigateSection={handleSelectSection} />
-        <CompanyContactSection /> */}
+        <CompanyWhyChooseSection onNavigateSection={handleSelectSection} />
+        <CompanyContactSection />
       </main>
 
       <MobileFooter />
