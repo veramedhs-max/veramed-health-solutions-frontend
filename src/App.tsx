@@ -37,6 +37,9 @@ const ContactPage = lazy(() => import("./pages/ContactPage"));
 const MobileCompanyPage = lazy(() => import("./pages/MobileCompanyPage"));
 const TreatmentsPage = lazy(() => import("./pages/TreatmentsPage"));
 const TreatmentDetailPage = lazy(() => import("./pages/TreatmentDetailPage"));
+// const SubTreatmentDetailPage = lazy(
+//   () => import("./pages/SubTreatmentDetailPage")
+// );
 
 // --- Lazy-Loaded Region Pages ---
 const CIS = lazy(() => import("./pages/CIS"));
@@ -90,6 +93,10 @@ const App = () => (
             <Route path="/servicedetails/:serviceId" element={<ServiceDetail />} />
             <Route path="/treatments" element={<TreatmentsPage />} />
             <Route path="/treatments/:slug" element={<TreatmentDetailPage />} />
+            {/* <Route
+              path="/treatments/:parentSlug/:subSlug"
+              element={<SubTreatmentDetailPage />}
+            /> */}
 
             {/* Company & Legal */}
             <Route path="/start-your-journey" element={<StartYourJourney />} />

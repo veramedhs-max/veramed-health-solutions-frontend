@@ -20,6 +20,12 @@ export interface TreatmentRelatedDoctor {
     whatsappNumber?: string;
 }
 
+export interface TreatmentParentRef {
+    _id: string;
+    slug?: string;
+    title?: string;
+}
+
 export interface TreatmentItem {
     _id: string;
     slug: string;
@@ -27,6 +33,8 @@ export interface TreatmentItem {
     shortDescription: string;
     image: string;
     category: string;
+    parentTreatment?: string | TreatmentParentRef | null;
+    subTreatments?: TreatmentItem[];
     overview: string;
     procedures: string[];
     costRange: string;
@@ -47,17 +55,65 @@ export interface TreatmentItem {
     isActive: boolean;
 }
 
+/**
+ * Returns true strictly for top-level parent treatments (parentTreatment is null/empty).
+ */
+export const isParentTreatment = (
+    item: Pick<TreatmentItem, "parentTreatment">
+): boolean => {
+    const parent = item.parentTreatment;
+    if (parent === null || parent === undefined || parent === "") {
+        return true;
+    }
+    if (typeof parent === "object" && !parent._id) {
+        return true;
+    }
+    return false;
+};
+
+/**
+ * Extracts the parent treatment _id whether parentTreatment is a string ID or populated object.
+ */
+export const getParentTreatmentId = (
+    item: Pick<TreatmentItem, "parentTreatment">
+): string | null => {
+    const parent = item.parentTreatment;
+    if (!parent) return null;
+    if (typeof parent === "string") return parent;
+    return parent._id ?? null;
+};
+
+const extractErrorMessage = (err: unknown, fallback: string): string => {
+    if (typeof err === "object" && err !== null) {
+        const maybeAxios = err as {
+            response?: { data?: { message?: string } };
+            message?: string;
+        };
+        if (maybeAxios.response?.data?.message) {
+            return maybeAxios.response.data.message;
+        }
+        if (maybeAxios.message) {
+            return maybeAxios.message;
+        }
+    }
+    return fallback;
+};
+
 interface TreatmentState {
     featuredTreatments: TreatmentItem[];
     treatments: TreatmentItem[];
+    allTreatments: TreatmentItem[];
     categories: string[];
     selectedTreatment: TreatmentItem | null;
     hasFetchedFeatured: boolean;
+    hasFetchedCatalog: boolean;
     isLoadingFeatured: boolean;
     isLoadingList: boolean;
+    isLoadingCatalog: boolean;
     isLoadingDetail: boolean;
     error: string | null;
     fetchFeaturedTreatments: (force?: boolean) => Promise<void>;
+    fetchAllTreatmentsCatalog: (force?: boolean) => Promise<void>;
     fetchTreatments: (params?: {
         category?: string;
         search?: string;
@@ -68,33 +124,41 @@ interface TreatmentState {
 export const useTreatmentStore = create<TreatmentState>((set, get) => ({
     featuredTreatments: [],
     treatments: [],
+    allTreatments: [],
     categories: [],
     selectedTreatment: null,
     hasFetchedFeatured: false,
+    hasFetchedCatalog: false,
     isLoadingFeatured: false,
     isLoadingList: false,
+    isLoadingCatalog: false,
     isLoadingDetail: false,
     error: null,
 
     fetchFeaturedTreatments: async (force = false) => {
-        if (get().isLoadingFeatured || (!force && get().hasFetchedFeatured)) return;
+        if (get().isLoadingFeatured || (!force && get().hasFetchedFeatured)) {
+            return;
+        }
 
         set({ isLoadingFeatured: true, error: null });
         try {
+            // Request extra items so filtering out any sub-treatments still leaves >= 8 parents
             const response = await apiClient.get(
-                "/api/v1/veramed/treatments?featured=true&limit=8"
+                "/api/v1/veramed/treatments?featured=true&limit=24"
             );
-            const list: TreatmentItem[] = response.data?.data ?? [];
+            const rawList: TreatmentItem[] = response.data?.data ?? [];
+            const parentOnlyFeatured = rawList.filter(isParentTreatment);
+
             set({
-                featuredTreatments: list,
+                featuredTreatments: parentOnlyFeatured,
                 isLoadingFeatured: false,
                 hasFetchedFeatured: true,
             });
-        } catch (err: any) {
-            const errorMessage =
-                err?.response?.data?.message ||
-                err?.message ||
-                "Failed to load featured treatments.";
+        } catch (err: unknown) {
+            const errorMessage = extractErrorMessage(
+                err,
+                "Failed to load featured treatments."
+            );
             set({
                 isLoadingFeatured: false,
                 error: errorMessage,
@@ -103,9 +167,35 @@ export const useTreatmentStore = create<TreatmentState>((set, get) => ({
         }
     },
 
+    fetchAllTreatmentsCatalog: async (force = true) => {
+        if (!force && get().hasFetchedCatalog) {
+            return;
+        }
+
+        set({ isLoadingCatalog: true });
+        try {
+            const response = await apiClient.get(
+                "/api/v1/veramed/treatments?limit=200"
+            );
+            const rawList: TreatmentItem[] = response.data?.data ?? [];
+            set({
+                allTreatments: rawList,
+                hasFetchedCatalog: true,
+                isLoadingCatalog: false,
+            });
+        } catch (err: unknown) {
+            set({ isLoadingCatalog: false });
+            console.error("Failed to fetch full treatments catalog:", err);
+        }
+    },
+
     fetchTreatments: async (params = {}) => {
         set({ isLoadingList: true, error: null });
         try {
+            const isUnfiltered =
+                (!params.category || params.category === "all") &&
+                !(params.search && params.search.trim());
+
             const query = new URLSearchParams();
             if (params.category && params.category !== "all") {
                 query.set("category", params.category);
@@ -116,20 +206,42 @@ export const useTreatmentStore = create<TreatmentState>((set, get) => ({
 
             const qs = query.toString();
             const url = qs
-                ? `/api/v1/veramed/treatments?${qs}`
-                : "/api/v1/veramed/treatments";
+                ? `/api/v1/veramed/treatments?limit=200&${qs}`
+                : "/api/v1/veramed/treatments?limit=200";
 
             const response = await apiClient.get(url);
+            const rawList: TreatmentItem[] = response.data?.data ?? [];
+            const parentOnlyList = rawList.filter(isParentTreatment);
+
+            // Derive category tabs strictly from parent treatments when unfiltered
+            const nextCategories = isUnfiltered
+                ? Array.from(
+                      new Set(
+                          parentOnlyList
+                              .map((item) => item.category?.trim())
+                              .filter((cat): cat is string => Boolean(cat))
+                      )
+                  )
+                : get().categories.length > 0
+                  ? get().categories
+                  : (response.data?.categories ?? []);
+
             set({
-                treatments: response.data?.data ?? [],
-                categories: response.data?.categories ?? [],
+                treatments: parentOnlyList,
+                ...(isUnfiltered
+                    ? {
+                          allTreatments: rawList,
+                          hasFetchedCatalog: true,
+                      }
+                    : {}),
+                categories: nextCategories,
                 isLoadingList: false,
             });
-        } catch (err: any) {
-            const errorMessage =
-                err?.response?.data?.message ||
-                err?.message ||
-                "Failed to load treatments.";
+        } catch (err: unknown) {
+            const errorMessage = extractErrorMessage(
+                err,
+                "Failed to load treatments."
+            );
             set({
                 isLoadingList: false,
                 error: errorMessage,
@@ -144,15 +256,23 @@ export const useTreatmentStore = create<TreatmentState>((set, get) => ({
             const response = await apiClient.get(
                 `/api/v1/veramed/treatments/${encodeURIComponent(slug)}`
             );
+            const detail: TreatmentItem | null = response.data?.data ?? null;
+            const topLevelSubs: TreatmentItem[] | undefined =
+                response.data?.subTreatments;
+
+            if (detail && Array.isArray(topLevelSubs) && !detail.subTreatments) {
+                detail.subTreatments = topLevelSubs;
+            }
+
             set({
-                selectedTreatment: response.data?.data ?? null,
+                selectedTreatment: detail,
                 isLoadingDetail: false,
             });
-        } catch (err: any) {
-            const errorMessage =
-                err?.response?.data?.message ||
-                err?.message ||
-                "Failed to load treatment details.";
+        } catch (err: unknown) {
+            const errorMessage = extractErrorMessage(
+                err,
+                "Failed to load treatment details."
+            );
             set({
                 isLoadingDetail: false,
                 error: errorMessage,
