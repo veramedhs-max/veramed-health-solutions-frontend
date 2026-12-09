@@ -6,7 +6,11 @@ import {
     ChevronRight,
     Stethoscope,
 } from "lucide-react";
-import { useTreatmentStore, type TreatmentItem } from "@/store/treatmentStore";
+import {
+    isParentTreatment,
+    useTreatmentStore,
+    type TreatmentItem,
+} from "@/store/treatmentStore";
 import fallbackTreatmentImg from "@/assets/serviceSection.jpeg";
 
 const HOME_TREATMENTS_TARGET = 8;
@@ -44,7 +48,7 @@ const MobileTreatments = () => {
     } = useTreatmentStore();
 
     useEffect(() => {
-        fetchFeaturedTreatments();
+        fetchFeaturedTreatments(true);
     }, [fetchFeaturedTreatments]);
 
     useEffect(() => {
@@ -59,14 +63,17 @@ const MobileTreatments = () => {
 
     const homeTreatments = useMemo<HomeTreatmentCard[]>(() => {
         const filteredFeatured = featuredTreatments.filter(
-            (t) => !isExcludedHomeTreatment(t.title)
+            (t) => isParentTreatment(t) && !isExcludedHomeTreatment(t.title)
         );
 
         const merged: HomeTreatmentCard[] = [...filteredFeatured];
         const seenIds = new Set(merged.map((t) => t._id));
 
         const eligibleAll = treatments.filter(
-            (t) => !seenIds.has(t._id) && !isExcludedHomeTreatment(t.title)
+            (t) =>
+                isParentTreatment(t) &&
+                !seenIds.has(t._id) &&
+                !isExcludedHomeTreatment(t.title)
         );
 
         // Ensure Lung Transplant from backend is always prioritized

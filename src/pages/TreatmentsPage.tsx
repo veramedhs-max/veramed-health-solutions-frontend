@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
     Search,
@@ -6,8 +6,13 @@ import {
     Stethoscope,
     Loader2,
     CalendarCheck,
+    Layers,
 } from "lucide-react";
-import { useTreatmentStore } from "@/store/treatmentStore";
+import {
+    getParentTreatmentId,
+    isParentTreatment,
+    useTreatmentStore,
+} from "@/store/treatmentStore";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import ConsultationForm from "@/components/ConsultationModal";
 import SEO from "@/components/SEO";
@@ -15,10 +20,12 @@ import SEO from "@/components/SEO";
 const TreatmentsPage = () => {
     const {
         treatments,
+        allTreatments,
         categories,
         isLoadingList,
         error,
         fetchTreatments,
+        fetchAllTreatmentsCatalog,
     } = useTreatmentStore();
 
     const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -26,11 +33,31 @@ const TreatmentsPage = () => {
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
     useEffect(() => {
+        fetchAllTreatmentsCatalog();
+    }, [fetchAllTreatmentsCatalog]);
+
+    useEffect(() => {
         const timer = setTimeout(() => {
             fetchTreatments({ category: selectedCategory, search: searchTerm });
         }, 250);
         return () => clearTimeout(timer);
     }, [selectedCategory, searchTerm, fetchTreatments]);
+
+    const subTreatmentCountByParentId = useMemo(() => {
+        const counts = new Map<string, number>();
+        for (const item of allTreatments) {
+            const parentId = getParentTreatmentId(item);
+            if (parentId) {
+                counts.set(parentId, (counts.get(parentId) ?? 0) + 1);
+            }
+        }
+        return counts;
+    }, [allTreatments]);
+
+    const parentTreatments = useMemo(
+        () => treatments.filter(isParentTreatment),
+        [treatments]
+    );
 
     return (
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
@@ -121,7 +148,7 @@ const TreatmentsPage = () => {
                                 Retry
                             </button>
                         </div>
-                    ) : treatments.length === 0 ? (
+                    ) : parentTreatments.length === 0 ? (
                         <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
                             <p className="text-sm text-slate-600 mb-3">
                                 No treatments matched your search.
@@ -139,7 +166,13 @@ const TreatmentsPage = () => {
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                            {treatments.map((item) => (
+                            {parentTreatments.map((item) => {
+                                const subCount =
+                                    item.subTreatments?.length ??
+                                    subTreatmentCountByParentId.get(item._id) ??
+                                    0;
+
+                                return (
                                 <article
                                     key={item._id}
                                     className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs hover:shadow-md transition-shadow"
@@ -147,7 +180,7 @@ const TreatmentsPage = () => {
                                     <div>
                                         <Link
                                             to={`/treatments/${item.slug}`}
-                                            className="block aspect-[16/10] bg-slate-100 overflow-hidden"
+                                            className="relative block aspect-[16/10] bg-slate-100 overflow-hidden"
                                         >
                                             <img
                                                 src={item.image}
@@ -155,6 +188,17 @@ const TreatmentsPage = () => {
                                                 loading="lazy"
                                                 className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
                                             />
+                                            {subCount > 0 && (
+                                                <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-xs">
+                                                    <Layers className="w-3 h-3 text-cyan-300" />
+                                                    <span>
+                                                        {subCount}{" "}
+                                                        {subCount === 1
+                                                            ? "Sub-Treatment"
+                                                            : "Sub-Treatments"}
+                                                    </span>
+                                                </span>
+                                            )}
                                         </Link>
 
                                         <div className="p-4">
@@ -199,7 +243,8 @@ const TreatmentsPage = () => {
                                         </button>
                                     </div>
                                 </article>
-                            ))}
+                                );
+                            })}
                         </div>
                     )}
                 </section>
