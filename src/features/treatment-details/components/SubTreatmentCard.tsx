@@ -7,6 +7,8 @@ interface SubTreatmentCardProps {
     subTreatment: TreatmentItem;
     parentSlug: string;
     parentTitle?: string;
+    fallbackImage?: string;
+    customTo?: string;
     index?: number;
 }
 
@@ -14,18 +16,25 @@ const SubTreatmentCard = ({
     subTreatment,
     parentSlug,
     parentTitle,
+    fallbackImage,
+    customTo,
 }: SubTreatmentCardProps) => {
     const { slug, title, image, category, costRange, shortDescription } =
         subTreatment;
 
-    const imgSrc = image?.trim() ? image : fallbackTreatmentImg;
+    const imgSrc = image?.trim()
+        ? image
+        : fallbackImage?.trim()
+          ? fallbackImage
+          : fallbackTreatmentImg;
     const altText = parentTitle
         ? `${title} — ${parentTitle} procedure`
         : title;
+    const destination = customTo ?? `/treatments/${parentSlug}/${slug}`;
 
     return (
         <Link
-            to={`/treatments/${parentSlug}/${slug}`}
+            to={destination}
             className="group flex w-full flex-col rounded-2xl bg-white border border-slate-200/95 shadow-[0_8px_22px_-10px_rgba(15,41,66,0.14)] overflow-hidden active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16324F]"
         >
             {/* Treatment Photo */}
