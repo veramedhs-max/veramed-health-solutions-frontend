@@ -23,6 +23,7 @@ import TreatmentConsultationModal from "@/features/treatment-details/components/
 const TreatmentDetailPage = () => {
 
     const {
+        slug,
         selectedTreatment,
         isLoadingDetail,
         error,
@@ -49,7 +50,7 @@ const TreatmentDetailPage = () => {
 
     }
 
-    if (parentTreatmentInfo) {
+    if (parentTreatmentInfo && selectedTreatment.slug === slug) {
 
         return (
             <Navigate

@@ -31,6 +31,8 @@ export interface TreatmentItem {
     slug: string;
     title: string;
     shortDescription: string;
+    seoDescription?: string;
+    longDescription?: string;
     image: string;
     category: string;
     parentTreatment?: string | TreatmentParentRef | null;
@@ -216,23 +218,23 @@ export const useTreatmentStore = create<TreatmentState>((set, get) => ({
             // Derive category tabs strictly from parent treatments when unfiltered
             const nextCategories = isUnfiltered
                 ? Array.from(
-                      new Set(
-                          parentOnlyList
-                              .map((item) => item.category?.trim())
-                              .filter((cat): cat is string => Boolean(cat))
-                      )
-                  )
+                    new Set(
+                        parentOnlyList
+                            .map((item) => item.category?.trim())
+                            .filter((cat): cat is string => Boolean(cat))
+                    )
+                )
                 : get().categories.length > 0
-                  ? get().categories
-                  : (response.data?.categories ?? []);
+                    ? get().categories
+                    : (response.data?.categories ?? []);
 
             set({
                 treatments: parentOnlyList,
                 ...(isUnfiltered
                     ? {
-                          allTreatments: rawList,
-                          hasFetchedCatalog: true,
-                      }
+                        allTreatments: rawList,
+                        hasFetchedCatalog: true,
+                    }
                     : {}),
                 categories: nextCategories,
                 isLoadingList: false,

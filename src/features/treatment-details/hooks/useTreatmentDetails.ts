@@ -54,16 +54,35 @@ export const useTreatmentDetails = () => {
     ]);
 
 
+    // Ignore stale store selection from a previous route before useEffect fires
+    const activeTreatment = useMemo(
+        () =>
+            slug && selectedTreatment?.slug === slug
+                ? selectedTreatment
+                : null,
+        [slug, selectedTreatment]
+    );
+
+    const effectiveIsLoading =
+        isLoadingDetail ||
+        Boolean(
+            slug &&
+                selectedTreatment &&
+                selectedTreatment.slug !== slug &&
+                !error
+        );
+
+
     // Resolve Sub-Treatments
 
     const subTreatments = useMemo(
 
         () => getSubTreatments(
-            selectedTreatment,
+            activeTreatment,
             allTreatments
         ),
 
-        [selectedTreatment, allTreatments]
+        [activeTreatment, allTreatments]
 
     );
 
@@ -73,11 +92,11 @@ export const useTreatmentDetails = () => {
     const parentTreatmentInfo = useMemo(
 
         () => resolveParentTreatment(
-            selectedTreatment,
+            activeTreatment,
             allTreatments
         ),
 
-        [selectedTreatment, allTreatments]
+        [activeTreatment, allTreatments]
 
     );
 
@@ -86,9 +105,9 @@ export const useTreatmentDetails = () => {
 
     const relatedDoctors = useMemo(
 
-        () => selectedTreatment?.relatedDoctors ?? [],
+        () => activeTreatment?.relatedDoctors ?? [],
 
-        [selectedTreatment?.relatedDoctors]
+        [activeTreatment?.relatedDoctors]
 
     );
 
@@ -98,13 +117,13 @@ export const useTreatmentDetails = () => {
     const sectionLinks = useMemo(
 
         () => buildTreatmentSectionLinks(
-            selectedTreatment,
+            activeTreatment,
             subTreatments.length,
             relatedDoctors.length
         ),
 
         [
-            selectedTreatment,
+            activeTreatment,
             subTreatments.length,
             relatedDoctors.length,
         ]
@@ -116,8 +135,8 @@ export const useTreatmentDetails = () => {
 
     return {
         slug,
-        selectedTreatment,
-        isLoadingDetail,
+        selectedTreatment: activeTreatment,
+        isLoadingDetail: effectiveIsLoading,
         error,
         subTreatments,
         parentTreatmentInfo,
