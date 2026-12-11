@@ -13,15 +13,12 @@ import {
 } from "@/store/treatmentStore";
 import fallbackTreatmentImg from "@/assets/serviceSection.jpeg";
 
-const HOME_TREATMENTS_TARGET = 8;
+const HOME_TREATMENTS_TARGET = 10;
 
 type HomeTreatmentCard = Pick<
     TreatmentItem,
     "_id" | "slug" | "title" | "shortDescription" | "image" | "category" | "costRange"
 > & { customPath?: string };
-
-const isExcludedHomeTreatment = (title: string) =>
-    /brain\s*(&|and)\s*spine\s*neurosurgery/i.test(title);
 
 const EXTRA_HOME_FALLBACKS: HomeTreatmentCard[] = [
     {
@@ -62,18 +59,13 @@ const MobileTreatments = () => {
     }, [isLoadingFeatured, featuredTreatments.length, treatments.length, fetchTreatments]);
 
     const homeTreatments = useMemo<HomeTreatmentCard[]>(() => {
-        const filteredFeatured = featuredTreatments.filter(
-            (t) => isParentTreatment(t) && !isExcludedHomeTreatment(t.title)
-        );
+        const filteredFeatured = featuredTreatments.filter(isParentTreatment);
 
         const merged: HomeTreatmentCard[] = [...filteredFeatured];
         const seenIds = new Set(merged.map((t) => t._id));
 
         const eligibleAll = treatments.filter(
-            (t) =>
-                isParentTreatment(t) &&
-                !seenIds.has(t._id) &&
-                !isExcludedHomeTreatment(t.title)
+            (t) => isParentTreatment(t) && !seenIds.has(t._id)
         );
 
         // Ensure Lung Transplant from backend is always prioritized
@@ -147,7 +139,7 @@ const MobileTreatments = () => {
 
             {isLoadingFeatured && featuredTreatments.length === 0 ? (
                 <div className="grid grid-cols-2 gap-3">
-                    {Array.from({ length: 8 }).map((_, idx) => (
+                    {Array.from({ length: HOME_TREATMENTS_TARGET }).map((_, idx) => (
                         <div
                             key={idx}
                             className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] overflow-hidden animate-pulse"
