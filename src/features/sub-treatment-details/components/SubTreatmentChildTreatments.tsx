@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import type { TreatmentItem } from "@/store/treatmentStore";
 
@@ -12,11 +13,9 @@ interface SubTreatmentChildTreatmentsProps {
 
 const SubTreatmentChildTreatments = memo(
     function SubTreatmentChildTreatments({
-
         parentSlug,
         subTreatment,
         childTreatments,
-
     }: SubTreatmentChildTreatmentsProps) {
 
         if (!childTreatments.length) return null;
@@ -95,7 +94,7 @@ const SubTreatmentChildTreatments = memo(
 
 
                                 {/* Treatment Navigation */}
-                                {/* <Link
+                                <Link
                                     to={`/treatments/${parentSlug}/${subTreatment.slug}/${child.slug}`}
                                     className="inline-flex items-center gap-1 text-[12px] font-bold text-[#C81018] transition-colors hover:text-red-800"
                                 >
@@ -107,17 +106,7 @@ const SubTreatmentChildTreatments = memo(
                                         aria-hidden="true"
                                     />
 
-                                </Link> */}
-
-                                <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#C81018] transition-colors hover:text-red-800">
-                                    View procedures
-
-                                    <ChevronRight
-                                        size={15}
-                                        aria-hidden="true"
-                                    />
-
-                                </span>
+                                </Link>
 
                             </div>
 

@@ -16,14 +16,14 @@ import { useSubTreatmentFAQs } from "@/features/sub-treatment-details/hooks/useS
 
 // Components
 import SubTreatmentHero from "@/features/sub-treatment-details/components/SubTreatmentHero";
-import SubTreatmentMetrics from "@/features/sub-treatment-details/components/SubTreatmentMetrics";
+// import SubTreatmentMetrics from "@/features/sub-treatment-details/components/SubTreatmentMetrics";
 import SubTreatmentOverview from "@/features/sub-treatment-details/components/SubTreatmentOverview";
 import SubTreatmentProcedures from "@/features/sub-treatment-details/components/SubTreatmentProcedures";
 import TreatmentSpecialists from "@/features/treatment-details/components/TreatmentSpecialists";
 import SubTreatmentFAQs from "@/features/sub-treatment-details/components/SubTreatmentFAQs";
 import SubTreatmentSiblings from "@/features/sub-treatment-details/components/SubTreatmentSiblings";
 import SubTreatmentEstimateCard from "@/features/sub-treatment-details/components/SubTreatmentEstimateCard";
-import SubTreatmentParentCard from "@/features/sub-treatment-details/components/SubTreatmentParentCard";
+// import SubTreatmentParentCard from "@/features/sub-treatment-details/components/SubTreatmentParentCard";
 
 // Constants
 import { SUB_TREATMENT_ERRORS } from "@/features/sub-treatment-details/SubTreatment.constants";
