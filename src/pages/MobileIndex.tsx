@@ -4,6 +4,7 @@ import MobileDoctorShowcase from "@/components/mobile/MobileDoctorShowcase";
 import MobileSpecialists from "@/components/mobile/MobileSpecialists";
 import MobilePatientGallery from "@/components/mobile/MobilePatientGallery";
 import MobileTreatments from "@/components/mobile/MobileTreatments";
+import MobileHospitals from "@/components/mobile/MobileHospitals";
 import MobilePatientStories from "@/components/mobile/MobilePatientStories";
 import MobileFooter from "@/components/mobile/MobileFooter";
 
@@ -22,9 +23,10 @@ const MobileIndex = () => {
       {/* --- Mobile Page Content --- */}
       <MobileHero />
       <MobileDoctorShowcase />
+      <MobileHospitals />
       <MobileSpecialists />
-      <MobilePatientGallery />
       <MobileTreatments />
+      <MobilePatientGallery />
       <MobilePatientStories />
       <MobileFooter />
     </div>

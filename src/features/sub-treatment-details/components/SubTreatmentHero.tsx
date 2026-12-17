@@ -8,7 +8,7 @@ import {
     ShieldCheck,
 } from "lucide-react";
 
-import type { SubTreatmentHeroProps } from "../SubTreatment.types";
+import type { SubTreatmentHeroProps } from "../subTreatment.types";
 import SubTreatmentBreadcrumb from "./SubTreatmentBreadcrumb";
 import SubTreatmentHeroImage from "./SubTreatmentHeroImage";
 

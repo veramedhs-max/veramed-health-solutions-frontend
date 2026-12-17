@@ -4,7 +4,7 @@ import treatmentFallbackImg from "@/assets/serviceSection.jpeg";
 
 import type {
     SubTreatmentHeroImageProps,
-} from "../SubTreatment.types";
+} from "../subTreatment.types";
 
 const handleImageError = (
     event: SyntheticEvent<HTMLImageElement>

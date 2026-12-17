@@ -2,7 +2,7 @@ import { memo } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 
-import type { SubTreatmentBreadcrumbProps } from "../SubTreatment.types";
+import type { SubTreatmentBreadcrumbProps } from "../subTreatment.types";
 
 const SubTreatmentBreadcrumb = memo(function SubTreatmentBreadcrumb({
     rootParentInfo,
