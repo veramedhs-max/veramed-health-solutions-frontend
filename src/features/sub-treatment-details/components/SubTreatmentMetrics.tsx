@@ -8,7 +8,7 @@ import {
 
 import type {
     SubTreatmentMetricsProps,
-} from "../SubTreatment.types";
+} from "../subTreatment.types";
 
 const SubTreatmentMetrics = memo(
     function SubTreatmentMetrics({

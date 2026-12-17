@@ -2,7 +2,7 @@ import { memo } from "react";
 
 import type {
     SubTreatmentOverviewProps,
-} from "../SubTreatment.types";
+} from "../subTreatment.types";
 
 const SubTreatmentOverview = memo(
     function SubTreatmentOverview({

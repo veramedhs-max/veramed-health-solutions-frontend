@@ -5,7 +5,7 @@ import type {
     TreatmentRelatedDoctor,
 } from "@/store/treatmentStore";
 
-import { SPECIALTY_KEYWORD_RULES } from "./SubTreatment.constants";
+import { SPECIALTY_KEYWORD_RULES } from "./subTreatment.constants";
 
 // Convert URL slug into a readable title
 export const humanizeSlug = (slug?: string): string => {

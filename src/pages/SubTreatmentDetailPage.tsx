@@ -26,7 +26,7 @@ import SubTreatmentEstimateCard from "@/features/sub-treatment-details/component
 // import SubTreatmentParentCard from "@/features/sub-treatment-details/components/SubTreatmentParentCard";
 
 // Constants
-import { SUB_TREATMENT_ERRORS } from "@/features/sub-treatment-details/SubTreatment.constants";
+import { SUB_TREATMENT_ERRORS } from "@/features/sub-treatment-details/subTreatment.constants";
 import SubTreatmentChildTreatments from "@/features/sub-treatment-details/components/SubTreatmentChildTreatments";
 
 const SubTreatmentDetailPage = () => {
