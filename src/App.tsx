@@ -41,6 +41,7 @@ const SubTreatmentDetailPage = lazy(
   () => import("./pages/SubTreatmentDetailPage")
 );
 const HospitalsPage = lazy(() => import("./pages/HospitalsPage"));
+const HospitalDetailsPage = lazy(() => import("./pages/HospitalDetailsPage"));
 
 // --- Lazy-Loaded Region Pages ---
 const CIS = lazy(() => import("./pages/CIS"));
@@ -104,6 +105,8 @@ const App = () => (
             />
             <Route path="/hospitals" element={<HospitalsPage />} />
             <Route path="/hospital" element={<HospitalsPage />} />
+            <Route path="/hospitals/:slug" element={<HospitalDetailsPage />} />
+            <Route path="/hospital/:slug" element={<HospitalDetailsPage />} />
 
             {/* Company & Legal */}
             <Route path="/start-your-journey" element={<StartYourJourney />} />
