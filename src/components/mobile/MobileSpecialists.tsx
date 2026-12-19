@@ -74,6 +74,19 @@ const ICON_MAP: Record<string, LucideIcon> = {
 
 const INITIAL_SPECIALTIES_LIMIT = 4;
 
+const hasValidValue = (value: unknown): value is string => {
+  if (typeof value !== "string") return false;
+
+  const normalizedValue = value.trim().toLowerCase();
+
+  return (
+    normalizedValue.length > 0 &&
+    !["not verified", "n/a", "na", "unknown", "not available"].includes(
+      normalizedValue
+    )
+  );
+};
+
 const MobileSpecialists = () => {
   const { specialties, isLoading, error, fetchSpecialists } =
     useSpecialistStore();
@@ -126,10 +139,24 @@ const MobileSpecialists = () => {
 
   const handleWhatsAppDoctor = (doc: DoctorItem) => {
     const phone = doc.whatsappNumber || "919953306560";
+
+    const doctorDetails = [
+      doc.designation,
+      doc.hospital,
+    ]
+      .filter(hasValidValue)
+      .join(", ");
+
     const text = encodeURIComponent(
-      `Hello Veramed Health Solutions, I would like to request a medical opinion / appointment with ${doc.name} (${doc.designation}, ${doc.hospital}).`
+      `Hello Veramed Health Solutions, I would like to request a medical opinion / appointment with ${doc.name}${doctorDetails ? ` (${doctorDetails})` : ""
+      }.`
     );
-    window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
+
+    window.open(
+      `https://wa.me/${phone}?text=${text}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   return (
@@ -288,104 +315,188 @@ const MobileSpecialists = () => {
                   : "grid grid-cols-1 gap-3.5"
               }
             >
-              {currentCategory.doctors.map((doc, index) => (
-                <article
-                  key={doc.id}
-                  className={`flex flex-col justify-between rounded-2xl border-[2px] border-[#128C7E] shadow-[0px_3px_6px_rgba(0,0,0,0.16),0px_3px_6px_rgba(0,0,0,0.23)] bg-white overflow-hidden transition-all ${viewMode === "carousel"
-                    ? "min-w-[84vw] max-w-[84vw] snap-center shrink-0"
-                    : "w-full"
-                    }`}
-                >
-                  <div className="p-3.5">
-                    <div className="flex gap-3 items-start">
-                      <div className="relative w-20 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
-                        <img
-                          src={doc.image || doctorFallbackImg}
-                          alt={doc.name}
-                          loading="lazy"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src =
-                              doctorFallbackImg;
-                          }}
-                          className="w-full h-full object-cover object-top"
-                        />
-                        <span className="absolute bottom-1 left-1 right-1 text-center py-0.5 rounded bg-[#16324F]/90 backdrop-blur-xs text-[9px] font-bold text-white">
-                          {doc.experience}
-                        </span>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-1 mb-0.5">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9.5px] font-bold ${currentCategory.accentBg} ${currentCategory.accentText}`}
-                          >
-                            <CheckCircle2 className="w-2.5 h-2.5" />
-                            #{index + 1} {currentCategory.shortLabel}
-                          </span>
-                          <span className="text-[10px] font-semibold text-slate-400">
-                            {doc.city}
-                          </span>
+              {currentCategory.doctors.map((doc, index) => {
+                const hasExperience = hasValidValue(doc.experience);
+                const hasQualification = hasValidValue(doc.qualification);
+                const hasProcedures = hasValidValue(doc.procedures);
+                const hasHospital = hasValidValue(doc.hospital);
+                const hasCity = hasValidValue(doc.city);
+                const hasDesignation = hasValidValue(doc.designation);
+
+                const expertise = (doc.expertise ?? []).filter(hasValidValue);
+
+                return (
+                  <article
+                    key={doc.id}
+                    className={`flex flex-col justify-between rounded-2xl border-[2px] border-[#128C7E] shadow-[0px_3px_6px_rgba(0,0,0,0.16),0px_3px_6px_rgba(0,0,0,0.23)] bg-white overflow-hidden transition-all ${viewMode === "carousel"
+                      ? "min-w-[84vw] max-w-[84vw] snap-center shrink-0"
+                      : "w-full"
+                      }`}
+                  >
+                    <div className="p-3.5">
+
+                      {/* Doctor Image & Basic Information */}
+
+                      <div className="flex gap-3 items-start">
+
+                        {/* Doctor Image */}
+
+                        <div className="relative w-20 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
+                          <img
+                            src={doc.image || doctorFallbackImg}
+                            alt={doc.name}
+                            loading="lazy"
+                            onError={(e) => {
+                              e.currentTarget.src = doctorFallbackImg;
+                            }}
+                            className="w-full h-full object-cover object-top"
+                          />
+
+                          {/* Experience - show only when available */}
+
+                          {hasExperience && (
+                            <span className="absolute bottom-1 left-1 right-1 text-center py-0.5 rounded bg-[#16324F]/90 backdrop-blur-xs text-[9px] font-bold text-white">
+                              {doc.experience}
+                            </span>
+                          )}
                         </div>
 
-                        <h3 className="text-[15px] font-bold text-[#0F2942] leading-snug truncate">
-                          {doc.name}
-                        </h3>
+                        {/* Doctor Information */}
 
-                        <p className="text-[11px] font-semibold text-blue-700 leading-snug line-clamp-1 mt-0.5">
-                          {doc.designation}
-                        </p>
+                        <div className="flex-1 min-w-0">
 
-                        <div className="mt-1.5 space-y-1">
-                          <div className="flex items-center gap-1.5 text-[10.5px] text-slate-600">
-                            <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span className="truncate">{doc.qualification}</span>
+                          {/* Speciality & City */}
+
+                          <div className="flex items-center justify-between gap-1 mb-0.5">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[9.5px] font-bold ${currentCategory.accentBg} ${currentCategory.accentText}`}
+                            >
+                              <CheckCircle2 className="w-2.5 h-2.5" />
+
+                              #{index + 1} {currentCategory.shortLabel}
+                            </span>
+
+                            {hasCity && (
+                              <span className="text-[10px] font-semibold text-slate-400">
+                                {doc.city}
+                              </span>
+                            )}
                           </div>
 
-                          <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-slate-700">
-                            <Building2 className="w-3.5 h-3.5 text-[#16324F] shrink-0" />
-                            <span className="truncate">{doc.hospital}</span>
-                          </div>
+                          {/* Doctor Name */}
+
+                          <h3 className="text-[15px] font-bold text-[#0F2942] leading-snug truncate">
+                            {doc.name}
+                          </h3>
+
+                          {/* Designation */}
+
+                          {hasDesignation && (
+                            <p className="text-[11px] font-semibold text-blue-700 leading-snug line-clamp-2 mt-0.5">
+                              {doc.designation}
+                            </p>
+                          )}
+
+                          {/* Qualification & Hospital */}
+
+                          {(hasQualification || hasHospital) && (
+                            <div className="mt-1.5 space-y-1">
+
+                              {/* Qualification */}
+
+                              {hasQualification && (
+                                <div className="flex items-center gap-1.5 text-[10.5px] text-slate-600">
+                                  <GraduationCap className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+
+                                  <span className="truncate">
+                                    {doc.qualification}
+                                  </span>
+                                </div>
+                              )}
+
+                              {/* Hospital */}
+
+                              {hasHospital && (
+                                <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-slate-700">
+                                  <Building2 className="w-3.5 h-3.5 text-[#16324F] shrink-0" />
+
+                                  <span className="truncate">
+                                    {doc.hospital}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
+
+                      {/* Clinical Expertise & Procedures */}
+
+                      {(expertise.length > 0 || hasProcedures) && (
+                        <div className="mt-3 pt-2.5 border-t border-slate-100">
+
+                          {/* Expertise */}
+
+                          {expertise.length > 0 && (
+                            <div>
+                              <h4 className="mb-1.5 text-[10px] font-semibold text-slate-500">
+                                Clinical Expertise
+                              </h4>
+
+                              <div className="flex flex-wrap gap-1.5">
+                                {expertise.map((skill) => (
+                                  <span
+                                    key={skill}
+                                    className="px-2 py-1 rounded-md bg-slate-100 text-[10px] font-medium text-slate-700"
+                                  >
+                                    {skill}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Procedures - show only when available */}
+
+                          {hasProcedures && (
+                            <div className="mt-2 flex items-center gap-1.5">
+                              <Activity className="w-3.5 h-3.5 text-[#16324F]" />
+
+                              <span className="text-[10px] font-bold text-[#16324F] bg-blue-50/80 border border-blue-200/60 px-2 py-0.5 rounded-md">
+                                {doc.procedures}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
-                    <div className="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1.5">
-                      <div className="flex flex-wrap gap-1.5">
-                        {doc.expertise.map((skill) => (
-                          <span
-                            key={skill}
-                            className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-medium text-slate-700"
-                          >
-                            {skill}
-                          </span>
-                        ))}
-                      </div>
 
-                      <span className="text-[10px] font-bold text-[#16324F] bg-blue-50/80 border border-blue-200/60 px-2 py-0.5 rounded-md">
-                        {doc.procedures}
-                      </span>
+                    {/* Action Buttons */}
+
+                    <div className="grid grid-cols-2 gap-2 px-3.5 py-2.5 bg-[#F8FAFC] border-t border-slate-200/80">
+                      <button
+                        type="button"
+                        onClick={() => setIsModalOpen(true)}
+                        className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-[#16324F] hover:bg-[#1E4369] text-white text-[11px] font-semibold shadow-2xs active:scale-95 transition-all"
+                      >
+                        <CalendarCheck className="w-3.5 h-3.5 text-cyan-300" />
+
+                        <span>Book Consult</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleWhatsAppDoctor(doc)}
+                        className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-white border border-slate-300 text-[#16324F] hover:bg-slate-50 text-[11px] font-semibold active:scale-95 transition-all"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5 text-[#128C7E]" />
+
+                        <span>Free Opinion</span>
+                      </button>
                     </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 px-3.5 py-2.5 bg-[#F8FAFC] border-t border-slate-200/80">
-                    <button
-                      type="button"
-                      onClick={() => setIsModalOpen(true)}
-                      className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-[#16324F] hover:bg-[#1E4369] text-white text-[11px] font-semibold shadow-2xs active:scale-95 transition-all"
-                    >
-                      <CalendarCheck className="w-3.5 h-3.5 text-cyan-300" />
-                      <span>Book Consult</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleWhatsAppDoctor(doc)}
-                      className="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg bg-white border border-slate-300 text-[#16324F] hover:bg-slate-50 text-[11px] font-semibold active:scale-95 transition-all"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5 text-[#128C7E]" />
-                      <span>Free Opinion</span>
-                    </button>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
 
             {viewMode === "carousel" && (
